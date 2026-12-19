@@ -1,19 +1,18 @@
-# AI Tank Arena — Đấu Trường Xe Tăng Đạn Nảy
+# AI Tank Arena v3.0 — Đấu Trường Xe Tăng AI
 
-Game xe tăng bắn đạn nảy tường chiến thuật với dàn AI tự tính góc nảy 1–3 băng, né đạn dự đoán quỹ đạo và bảng điều khiển hợp nhất.
+Game xe tăng bắn đạn nảy tường chiến thuật với 6 kiểu bản đồ, 5 cấp độ trí tuệ AI, 5 phong cách đồ họa xe và hỗ trợ tự tải ảnh xe tăng lên.
 
 👉 **Chơi trực tiếp online**: https://rainyclour.github.io/ai-tank-arena/
 
-## Dàn chiến tăng AI (đã cân bằng chiến thuật)
-- **🔴 Phantom** — *Bóng ma sinh tồn*: Ẩn mình đầu trận, né đạn siêu nhạy, bung sức kết liễu cuối trận.
-- **🟢 Vanguard** — *Kỳ thủ kiểm soát*: Chiếm trung tâm nhiều lối thoát, bắn đón đầu chuẩn xác.
-- **🔵 Striker** — *Thợ săn ép góc*: Áp sát quyết liệt, dồn địch vào ngõ cụt và giăng bẫy kẹp đạn.
-- **🟠 Blaze** — *Bão táp đột kích*: Bọc sườn nhanh, bắn gây áp lực phá thế thủ sớm.
-- **🟣 Prism** — *Kỹ sư góc nảy*: Chuyên tính phản xạ gương nảy tường 1–3 băng từ sau vật cản.
-- **🩵 Viper** *(chế độ 6 AI)* — *Sát thủ phục kích*: Canh ngã tư và đánh chặn hành lang hẹp.
-
-## Tính năng nổi bật
-- **1 bảng điều khiển hợp nhất**: Bật/tắt 1 chạm cho Giao diện tối, IQ Cực Hạn, Thu bo (75s), Vật phẩm, Phá tường, Slow-Mo, Suy nghĩ AI (`B`), Tự qua ván và FPS.
-- **4 giao diện đấu trường (`T`)**: Giấy Trắng, Cyber Neon, Sa Mạc, Ma Trận.
-- **5 vật phẩm chiến thuật**: ⚡ Laser (nảy 2 băng tức thời), ✦ 3 Tia, 🛡️ Giáp, 🚀 Turbo, 💣 Mìn.
-- **3 chế độ chơi**: 🤖 AI Đấu Trí · 🎮 1 Người vs AI (`WASD`/`↑↓←→` + `Space`/`Enter`) · ⚔️ 2 Người Chơi.
+## Tính năng mới nổi bật ở v3.0
+- **6 kiểu bản đồ đa dạng**:
+  - `⬜ Trống (0 tường)` — Bản đồ trắng mở hoàn toàn, chỉ có viền ngoài.
+  - `🧩 Mê cung` · `🏛️ 4 Trụ cột` · `➕ Ngã tư` · `🏟️ Pháo đài` · `🌀 Hành lang hẹp`.
+- **5 mức trí tuệ AI**: `Lv.1 Thường` → `Lv.2 Khá` → `Lv.3 Cao thủ` → `Lv.4 Cực hạn` → `Lv.5 Siêu cực hạn` (dự đoán đạn 6 lần nảy, 19 quỹ đạo né tránh & tính góc 3 băng cho mọi AI).
+- **Tách riêng 2 lớp hiển thị**:
+  - `🧠 Suy luận AI (B)`: Hiện trạng thái, tia ngắm tính góc và đường cong né đạn của AI.
+  - `🎯 Hướng đạn (V)`: Hiện riêng đường dự đoán hướng bay & điểm nảy tường của mọi viên đạn trên sân.
+- **5 kiểu đồ họa xe + Tự up ảnh xe tăng**:
+  - Có sẵn: `🛡️ Cổ điển`, `🚀 Phi thuyền`, `🤖 Chiến giáp`, `🏎️ Xe đua`, `👾 8-Bit`.
+  - **Tự up ảnh**: Tải ảnh chung cho mọi xe hoặc riêng từng xe — hệ thống tự động tách nền đồng màu/cắt viền thừa, căn vừa khung, thêm vòng màu nhận diện và cho xoay góc (`0°/90°/180°/270°`).
+- **Dàn chiến tăng cân bằng**: `Phantom`, `Vanguard`, `Striker`, `Blaze`, `Prism`, `Viper`.
