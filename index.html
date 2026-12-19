@@ -403,46 +403,46 @@
 
       const DEFAULT_AI_PROFILES = [
         {
-          id: 'gpt', defaultName: 'gpt', name: 'gpt', displayName: 'GPT',
+          id: 'phantom', defaultName: 'Phantom', name: 'Phantom', displayName: 'Phantom',
           color: '#dc2626', stroke: '#7f1d1d', style: 'survivor',
-          maxBullets: 2, fireCooldown: 1.24, maxPlanBounces: 2,
-          dodgeHorizon: 2.85, dodgeMargin: 32, preferredDist: 255,
-          aimTolerance: 0.055, leadFactor: 0.96, preDodgeSens: 1.0,
+          maxBullets: 2, fireCooldown: 1.04, maxPlanBounces: 2,
+          dodgeHorizon: 2.82, dodgeMargin: 31, preferredDist: 235,
+          aimTolerance: 0.052, leadFactor: 0.98, preDodgeSens: 0.98,
         },
         {
-          id: 'claude', defaultName: 'claude', name: 'claude', displayName: 'Claude',
+          id: 'vanguard', defaultName: 'Vanguard', name: 'Vanguard', displayName: 'Vanguard',
           color: '#16a34a', stroke: '#14532d', style: 'tactician',
-          maxBullets: 2, fireCooldown: 1.14, maxPlanBounces: 3,
-          dodgeHorizon: 2.75, dodgeMargin: 31, preferredDist: 235,
-          aimTolerance: 0.05, leadFactor: 1.0, preDodgeSens: 0.95,
-        },
-        {
-          id: 'deepseek', defaultName: 'deepseek', name: 'deepseek', displayName: 'DeepSeek',
-          color: '#2563eb', stroke: '#1e3a8a', style: 'hunter',
-          maxBullets: 3, fireCooldown: 1.02, maxPlanBounces: 2,
-          dodgeHorizon: 2.65, dodgeMargin: 30, preferredDist: 160,
-          aimTolerance: 0.06, leadFactor: 0.94, preDodgeSens: 0.9,
-        },
-        {
-          id: 'doubao', defaultName: 'doubao', name: 'doubao', displayName: 'Doubao',
-          color: '#f59e0b', stroke: '#92400e', style: 'brawler',
-          maxBullets: 3, fireCooldown: 0.95, maxPlanBounces: 2,
-          dodgeHorizon: 2.45, dodgeMargin: 28, preferredDist: 185,
-          aimTolerance: 0.068, leadFactor: 0.85, preDodgeSens: 0.8,
-        },
-        {
-          id: 'gemini', defaultName: 'gemini', name: 'gemini', displayName: 'Gemini',
-          color: '#7c3aed', stroke: '#4c1d95', style: 'ricochet',
-          maxBullets: 2, fireCooldown: 1.12, maxPlanBounces: 3,
-          dodgeHorizon: 2.8, dodgeMargin: 31, preferredDist: 260,
-          aimTolerance: 0.048, leadFactor: 0.96, preDodgeSens: 0.95,
-        },
-        {
-          id: 'qwen', defaultName: 'qwen', name: 'qwen', displayName: 'Qwen',
-          color: '#0d9488', stroke: '#115e59', style: 'ambusher',
           maxBullets: 2, fireCooldown: 1.08, maxPlanBounces: 2,
-          dodgeHorizon: 2.65, dodgeMargin: 30, preferredDist: 210,
-          aimTolerance: 0.055, leadFactor: 0.95, preDodgeSens: 0.9,
+          dodgeHorizon: 2.74, dodgeMargin: 30, preferredDist: 220,
+          aimTolerance: 0.052, leadFactor: 0.98, preDodgeSens: 0.94,
+        },
+        {
+          id: 'striker', defaultName: 'Striker', name: 'Striker', displayName: 'Striker',
+          color: '#2563eb', stroke: '#1e3a8a', style: 'hunter',
+          maxBullets: 2, fireCooldown: 1.04, maxPlanBounces: 2,
+          dodgeHorizon: 2.70, dodgeMargin: 30, preferredDist: 170,
+          aimTolerance: 0.055, leadFactor: 0.95, preDodgeSens: 0.92,
+        },
+        {
+          id: 'blaze', defaultName: 'Blaze', name: 'Blaze', displayName: 'Blaze',
+          color: '#f59e0b', stroke: '#92400e', style: 'brawler',
+          maxBullets: 2, fireCooldown: 1.05, maxPlanBounces: 2,
+          dodgeHorizon: 2.68, dodgeMargin: 30, preferredDist: 185,
+          aimTolerance: 0.056, leadFactor: 0.94, preDodgeSens: 0.92,
+        },
+        {
+          id: 'prism', defaultName: 'Prism', name: 'Prism', displayName: 'Prism',
+          color: '#7c3aed', stroke: '#4c1d95', style: 'ricochet',
+          maxBullets: 2, fireCooldown: 1.14, maxPlanBounces: 3,
+          dodgeHorizon: 2.68, dodgeMargin: 30, preferredDist: 245,
+          aimTolerance: 0.052, leadFactor: 0.95, preDodgeSens: 0.92,
+        },
+        {
+          id: 'viper', defaultName: 'Viper', name: 'Viper', displayName: 'Viper',
+          color: '#0d9488', stroke: '#115e59', style: 'ambusher',
+          maxBullets: 2, fireCooldown: 1.06, maxPlanBounces: 2,
+          dodgeHorizon: 2.72, dodgeMargin: 30, preferredDist: 205,
+          aimTolerance: 0.054, leadFactor: 0.96, preDodgeSens: 0.93,
         },
       ];
 
@@ -459,17 +459,17 @@
         },
       ];
 
-      // Load saved preferences cleanly (safe in sandboxed iframes!)
+      // Load saved preferences cleanly (v3 key resets old brand names cleanly!)
       function loadPrefs() {
         try {
-          return JSON.parse(localStorage.getItem('tank_arena_v2_prefs') || '{}');
+          return JSON.parse(localStorage.getItem('tank_arena_v3_prefs') || '{}');
         } catch { return {}; }
       }
       function savePrefs() {
         try {
           const names = {};
           DEFAULT_AI_PROFILES.forEach(p => { names[p.id] = p.name; });
-          localStorage.setItem('tank_arena_v2_prefs', JSON.stringify({
+          localStorage.setItem('tank_arena_v3_prefs', JSON.stringify({
             themeKey, mapSizeKey, extremeIQ, powerupsEnabled, destructibleEnabled,
             slowMoEnabled, zoneEnabled, aiRosterCount, showFps, names,
           }));
@@ -1224,8 +1224,10 @@
         for (const off of angles) {
           const a = tank.angle + off;
           const dx = Math.cos(a), dy = Math.sin(a);
-          const wallChk = raycastWalls(tank.x, tank.y, dx, dy, barrelLen + 2);
-          const dist = wallChk.hit ? Math.max(4, wallChk.t - WALL_HALF - BULLET_R - 1) : barrelLen;
+          const wallChk = raycastWalls(tank.x, tank.y, dx, dy, barrelLen + 14);
+          // Skip side scatter pellets that would bounce straight back off an adjacent wall!
+          if (isScatter && off !== 0 && wallChk.hit && wallChk.t < barrelLen + 12) continue;
+          const dist = wallChk.hit ? Math.max(4, Math.min(barrelLen, wallChk.t - WALL_HALF - BULLET_R - 1)) : barrelLen;
           const sx = tank.x + dx * dist, sy = tank.y + dy * dist;
 
           const b = {
@@ -1635,7 +1637,7 @@
         const nearest = enemiesWithDist[0];
         const endgameClimax = (aliveCount === 2 && matchTime > 58);
 
-        if (tank.style === 'survivor' && aliveCount >= 4 && matchTime < 34 && nearest.graphDist >= 3) {
+        if (tank.style === 'survivor' && aliveCount >= 4 && matchTime < 22 && nearest.graphDist >= 3) {
           let bestCell = myCell, bestSafety = -Infinity;
           for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
@@ -1747,7 +1749,7 @@
           tank.aiGoalInfo = strat;
 
           const nearestDist = Math.min(...enemies.map(e => Math.hypot(e.x - tank.x, e.y - tank.y)));
-          const holdFireEarly = (tank.style === 'survivor' && aliveCount >= 4 && matchTime < 34 && nearestDist > 195);
+          const holdFireEarly = (tank.style === 'survivor' && aliveCount >= 4 && matchTime < 22 && nearestDist > 195);
 
           if (holdFireEarly || tank.aiRepositionTimer > 0) {
             tank.aiShotPlan = null;
@@ -2797,7 +2799,7 @@
       document.getElementById('btn-6ai').addEventListener('click', () => { aiRosterCount = 6; syncSettingsControls(); savePrefs(); if (mode === 'ai') startRound(); });
 
       document.getElementById('btn-reset-names').addEventListener('click', () => {
-        DEFAULT_AI_PROFILES.forEach(p => { p.name = p.defaultName; p.displayName = p.defaultName.toUpperCase(); });
+        DEFAULT_AI_PROFILES.forEach(p => { p.name = p.defaultName; p.displayName = p.defaultName; });
         buildNameInputs(); savePrefs(); startRound();
       });
 
