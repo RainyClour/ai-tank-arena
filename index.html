@@ -624,7 +624,9 @@
       let slowMoTimer = 0;
       let impactFlash = 0;
       let powerupSpawnTimer = 6.5;
-      let zoneMargin = 0;
+      let zoneMarginX = 0;
+      let zoneMarginY = 0;
+      let zoneWallBreakTimer = 0;
       let roundEvents = [];
       let bestBounceRecord = 0;
 
@@ -1242,7 +1244,8 @@
         particles = []; scorchMarks = []; treadMarks = []; floatTexts = [];
         roundEvents = [];
         matchTime = 0; roundOver = false; roundEndTimer = 0; roundFinishGrace = -1;
-        screenShake = 0; slowMoTimer = 0; impactFlash = 0; zoneMargin = 0;
+        screenShake = 0; slowMoTimer = 0; impactFlash = 0;
+        zoneMarginX = 0; zoneMarginY = 0; zoneWallBreakTimer = 0;
         powerupSpawnTimer = 6.5;
 
         const roster = [];
@@ -1486,9 +1489,9 @@
           if (dm < 46) { totalDanger += (46 - dm) * 0.45; if (dm < 26) urgent = true; }
         }
 
-        if (zoneMargin > 0) {
-          const zMinX = PAD + zoneMargin + TANK_R + 8, zMaxX = WORLD_W - PAD - zoneMargin - TANK_R - 8;
-          const zMinY = PAD + zoneMargin + TANK_R + 8, zMaxY = WORLD_H - PAD - zoneMargin - TANK_R - 8;
+        if (zoneMarginX > 0 || zoneMarginY > 0) {
+          const zMinX = PAD + zoneMarginX + TANK_R + 8, zMaxX = WORLD_W - PAD - zoneMarginX - TANK_R - 8;
+          const zMinY = PAD + zoneMarginY + TANK_R + 8, zMaxY = WORLD_H - PAD - zoneMarginY - TANK_R - 8;
           if (x < zMinX || x > zMaxX || y < zMinY || y > zMaxY) { totalDanger += 16; urgent = true; }
         }
 
@@ -1737,11 +1740,21 @@
         const myCell = worldToCell(tank.x, tank.y);
         const bfs = getTankBFS(tank, myCell.r, myCell.c);
 
-        if (zoneMargin > 12) {
-          const safeMinX = PAD + zoneMargin + CELL * 0.6, safeMaxX = WORLD_W - PAD - zoneMargin - CELL * 0.6;
-          const safeMinY = PAD + zoneMargin + CELL * 0.6, safeMaxY = WORLD_H - PAD - zoneMargin - CELL * 0.6;
+        if (zoneMarginX > 12 || zoneMarginY > 12) {
+          const safeMinX = PAD + zoneMarginX + TANK_R + 18, safeMaxX = WORLD_W - PAD - zoneMarginX - TANK_R - 18;
+          const safeMinY = PAD + zoneMarginY + TANK_R + 18, safeMaxY = WORLD_H - PAD - zoneMarginY - TANK_R - 18;
           if (tank.x < safeMinX || tank.x > safeMaxX || tank.y < safeMinY || tank.y > safeMaxY) {
-            return { cell: { r: Math.floor(ROWS / 2), c: Math.floor(COLS / 2) }, bfs, holdStillIfHere: false, label: 'Chạy vòng bo!' };
+            // Find the nearest cell whose center is strictly inside the safe zone!
+            let bestC = { r: Math.floor(ROWS / 2), c: Math.floor(COLS / 2) }, bestD = Infinity;
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const pos = cellCenter(r, c);
+                if (pos.x >= safeMinX && pos.x <= safeMaxX && pos.y >= safeMinY && pos.y <= safeMaxY) {
+                  if (bfs.dist[r][c] < bestD) { bestD = bfs.dist[r][c]; bestC = { r, c }; }
+                }
+              }
+            }
+            return { cell: bestC, bfs, holdStillIfHere: false, label: 'Chạy vòng bo!' };
           }
         }
 
@@ -2054,10 +2067,63 @@
         if (!roundOver) matchTime += simDt;
         if (screenShake > 0) screenShake = Math.max(0, screenShake - rawDt * 22);
 
+        // Sudden-Death Proportional Shrinking Zone past 75s + Automatic Interior Wall Shattering!
         const zoneWarnEl = document.getElementById('zone-warning');
         if (zoneEnabled && !roundOver && matchTime > 75) {
-          const maxShrink = Math.min(WORLD_W, WORLD_H) * 0.36;
-          zoneMargin = Math.min(maxShrink, (matchTime - 75) * 7.5);
+          const innerW = WORLD_W - PAD * 2;
+          const innerH = WORLD_H - PAD * 2;
+          const elapsedZone = matchTime - 75;
+          // Target a clean square arena (never squashed flat!): shrink from full board -> ~1.6*CELL square over 40s, then close fully!
+          const prog = Math.min(1, elapsedZone / 42);
+          const targetBox = elapsedZone < 42 ? Math.min(innerW, innerH) * (1 - 0.72 * prog) : Math.max(0, Math.min(innerW, innerH) * 0.28 - (elapsedZone - 42) * 8);
+          const curW = innerW - (innerW - targetBox) * prog;
+          const curH = innerH - (innerH - targetBox) * prog;
+          zoneMarginX = Math.max(0, (innerW - curW) * 0.5);
+          zoneMarginY = Math.max(0, (innerH - curH) * 0.5);
+
+          // Automatically dissolve interior walls inside the shrinking zone so tanks NEVER get sealed in separate pockets!
+          zoneWallBreakTimer -= simDt;
+          if (zoneWallBreakTimer <= 0 && elapsedZone > 4) {
+            zoneWallBreakTimer = 2.6;
+            const zMinX = PAD + zoneMarginX - 10, zMaxX = WORLD_W - PAD - zoneMarginX + 10;
+            const zMinY = PAD + zoneMarginY - 10, zMaxY = WORLD_H - PAD - zoneMarginY + 10;
+            // Break 1 interior wall cell inside the safe zone (prioritizing walls near center!)
+            let bestWall = null, bestCenterD = Infinity;
+            const cx0 = WORLD_W * 0.5, cy0 = WORLD_H * 0.5;
+            for (let r = 1; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                if (!hWalls[r][c]) continue;
+                const wx = PAD + (c + 0.5) * CELL, wy = PAD + r * CELL;
+                if (wx >= zMinX && wx <= zMaxX && wy >= zMinY && wy <= zMaxY) {
+                  const d = Math.hypot(wx - cx0, wy - cy0);
+                  if (d < bestCenterD) { bestCenterD = d; bestWall = { horiz: true, r, c, wx, wy }; }
+                }
+              }
+            }
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 1; c < COLS; c++) {
+                if (!vWalls[r][c]) continue;
+                const wx = PAD + c * CELL, wy = PAD + (r + 0.5) * CELL;
+                if (wx >= zMinX && wx <= zMaxX && wy >= zMinY && wy <= zMaxY) {
+                  const d = Math.hypot(wx - cx0, wy - cy0);
+                  if (d < bestCenterD) { bestCenterD = d; bestWall = { horiz: false, r, c, wx, wy }; }
+                }
+              }
+            }
+            if (bestWall) {
+              if (bestWall.horiz) hWalls[bestWall.r][bestWall.c] = 0;
+              else vWalls[bestWall.r][bestWall.c] = 0;
+              rebuildWallSegments();
+              playWallBreak();
+              screenShake = Math.max(screenShake, 2.8);
+              for (let i = 0; i < 10; i++) {
+                const a = Math.random() * Math.PI * 2, sp = 35 + Math.random() * 80;
+                particles.push({ kind: 'shard', x: bestWall.wx, y: bestWall.wy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2.6, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 10, life: 0.45, maxLife: 0.45, color: '#ef4444' });
+              }
+              addFloatText(bestWall.wx, bestWall.wy - 8, '⚡ Sập tường bo!', '#ef4444');
+            }
+          }
+
           if (zoneWarnEl) zoneWarnEl.classList.remove('hidden');
         } else if (zoneWarnEl) zoneWarnEl.classList.add('hidden');
 
@@ -2065,9 +2131,22 @@
           powerupSpawnTimer -= simDt;
           if (powerupSpawnTimer <= 0) {
             powerupSpawnTimer = 8.5 + Math.random() * 5.0;
-            const pos = cellCenter(Math.floor(Math.random() * ROWS), Math.floor(Math.random() * COLS));
-            const def = POWERUP_DEFS[Math.floor(Math.random() * POWERUP_DEFS.length)];
-            powerups.push({ ...def, x: pos.x, y: pos.y, pulse: 0 });
+            // Only spawn power-ups strictly inside the current safe zone!
+            const safeCells = [];
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const pos = cellCenter(r, c);
+                if (pos.x >= PAD + zoneMarginX + 16 && pos.x <= WORLD_W - PAD - zoneMarginX - 16 &&
+                    pos.y >= PAD + zoneMarginY + 16 && pos.y <= WORLD_H - PAD - zoneMarginY - 16) {
+                  safeCells.push(pos);
+                }
+              }
+            }
+            if (safeCells.length > 0) {
+              const pos = safeCells[Math.floor(Math.random() * safeCells.length)];
+              const def = POWERUP_DEFS[Math.floor(Math.random() * POWERUP_DEFS.length)];
+              powerups.push({ ...def, x: pos.x, y: pos.y, pulse: 0 });
+            }
           }
         }
 
@@ -2135,9 +2214,9 @@
             }
           }
 
-          if (zoneMargin > 0) {
-            if (tank.x < PAD + zoneMargin || tank.x > WORLD_W - PAD - zoneMargin ||
-                tank.y < PAD + zoneMargin || tank.y > WORLD_H - PAD - zoneMargin) {
+          if (zoneMarginX > 0 || zoneMarginY > 0) {
+            if (tank.x < PAD + zoneMarginX || tank.x > WORLD_W - PAD - zoneMarginX ||
+                tank.y < PAD + zoneMarginY || tank.y > WORLD_H - PAD - zoneMarginY) {
               hitTankWithAttack(tank, null, '', 0, 'zone');
             }
           }
@@ -2466,14 +2545,14 @@
         ctx.fillStyle = theme.scorch;
         for (const m of scorchMarks) { ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); }
 
-        if (zoneMargin > 0) {
+        if (zoneMarginX > 0 || zoneMarginY > 0) {
           ctx.fillStyle = theme.zoneFill;
-          ctx.fillRect(PAD, PAD, WORLD_W - PAD * 2, zoneMargin);
-          ctx.fillRect(PAD, WORLD_H - PAD - zoneMargin, WORLD_W - PAD * 2, zoneMargin);
-          ctx.fillRect(PAD, PAD + zoneMargin, zoneMargin, WORLD_H - PAD * 2 - zoneMargin * 2);
-          ctx.fillRect(WORLD_W - PAD - zoneMargin, PAD + zoneMargin, zoneMargin, WORLD_H - PAD * 2 - zoneMargin * 2);
+          ctx.fillRect(PAD, PAD, WORLD_W - PAD * 2, zoneMarginY);
+          ctx.fillRect(PAD, WORLD_H - PAD - zoneMarginY, WORLD_W - PAD * 2, zoneMarginY);
+          ctx.fillRect(PAD, PAD + zoneMarginY, zoneMarginX, WORLD_H - PAD * 2 - zoneMarginY * 2);
+          ctx.fillRect(WORLD_W - PAD - zoneMarginX, PAD + zoneMarginY, zoneMarginX, WORLD_H - PAD * 2 - zoneMarginY * 2);
           ctx.strokeStyle = theme.zoneStroke; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
-          ctx.strokeRect(PAD + zoneMargin, PAD + zoneMargin, WORLD_W - PAD * 2 - zoneMargin * 2, WORLD_H - PAD * 2 - zoneMargin * 2);
+          ctx.strokeRect(PAD + zoneMarginX, PAD + zoneMarginY, WORLD_W - PAD * 2 - zoneMarginX * 2, WORLD_H - PAD * 2 - zoneMarginY * 2);
           ctx.setLineDash([]);
         }
 
@@ -2961,7 +3040,7 @@
 
       document.getElementById('chip-brain').addEventListener('click', toggleBrain);
       document.getElementById('chip-bullet-rays').addEventListener('click', toggleBulletRays);
-      document.getElementById('chip-zone').addEventListener('click', () => { zoneEnabled = !zoneEnabled; if (!zoneEnabled) zoneMargin = 0; syncSettingsControls(); savePrefs(); });
+      document.getElementById('chip-zone').addEventListener('click', () => { zoneEnabled = !zoneEnabled; if (!zoneEnabled) { zoneMarginX = 0; zoneMarginY = 0; } syncSettingsControls(); savePrefs(); });
       document.getElementById('chip-powerups').addEventListener('click', () => { powerupsEnabled = !powerupsEnabled; if (!powerupsEnabled) powerups = []; syncSettingsControls(); savePrefs(); });
       document.getElementById('chip-destructible').addEventListener('click', () => { destructibleEnabled = !destructibleEnabled; syncSettingsControls(); savePrefs(); startRound(); });
       document.getElementById('chip-slowmo').addEventListener('click', () => { slowMoEnabled = !slowMoEnabled; syncSettingsControls(); savePrefs(); });
