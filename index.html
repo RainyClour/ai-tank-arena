@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TANK ARENA — Đấu Trí AI Cực Hạn</title>
+  <title>TANK ARENA — Đấu Trí AI Cực Hạn v2.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -11,12 +11,10 @@
       --foreground: #0f172a; --muted-foreground: #64748b;
       --primary: #2563eb; --primary-foreground: #ffffff; --accent: #f1f5f9;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --background: #0b0f19; --card: #131a29; --border: #243047;
-        --foreground: #f1f5f9; --muted-foreground: #94a3b8;
-        --primary: #3b82f6; --primary-foreground: #ffffff; --accent: #1e293b;
-      }
+    html.dark-theme {
+      --background: #070b14; --card: #0f172a; --border: #1e293b;
+      --foreground: #f1f5f9; --muted-foreground: #94a3b8;
+      --primary: #38bdf8; --primary-foreground: #082f49; --accent: #1e293b;
     }
     * { box-sizing: border-box; }
     body {
@@ -34,7 +32,13 @@
       transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, transform 80ms ease;
     }
     .btn-pill:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
+    }
+    .theme-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      display: inline-block;
     }
   </style>
 </head>
@@ -55,29 +59,105 @@
         </button>
       </div>
 
-      <!-- Quick Toggles -->
+      <!-- Quick Action Toolbar -->
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
         <button id="btn-new-round" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Ván mới (R)">
           ↻ Map mới
         </button>
         <button id="btn-pause" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Tạm dừng (P)">
-          ⏸ Tạm dừng
+          ⏸
         </button>
         <button id="btn-speed" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer tabular-nums" title="Tốc độ trận đấu">
           ⚡ 1.0×
         </button>
-        <button id="btn-iq" class="btn-pill px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Độ thông minh của AI">
-          🔥 IQ: Cực Hạn
+        <button id="btn-theme" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Đổi giao diện đấu trường (T)">
+          🎨 Giấy Trắng
         </button>
-        <button id="btn-brain" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Hiển thị tia tính góc nảy tường & lộ trình né đạn (B)">
-          🧠 Suy nghĩ AI: Tắt
+        <button id="btn-brain" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Xem suy nghĩ AI (B)">
+          🧠 AI: Tắt
         </button>
-        <button id="btn-roster-size" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="5 AI (giống video) hoặc 6 AI (thêm Qwen)">
-          👥 5 AI
+        <button id="btn-settings" class="btn-pill px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Cài đặt nâng cao & đổi tên xe tăng">
+          ⚙️ Tùy chỉnh
         </button>
-        <button id="btn-sound" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Bật/tắt âm thanh">
-          🔊 Âm thanh
+        <button id="btn-sound" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Bật/tắt âm thanh (M)">
+          🔊
         </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Settings & Customization Panel -->
+    <div id="settings-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+        <span class="font-bold text-[var(--foreground)] text-sm">⚙️ Tùy Chỉnh Đấu Trường & Luật Chơi</span>
+        <button id="btn-close-settings" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer font-semibold">✕ Đóng</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Theme Picker -->
+        <div class="space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">Giao diện bàn đấu</div>
+          <div id="theme-picker" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- Gameplay Toggles -->
+        <div class="space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">Tính năng thú vị</div>
+          <div class="space-y-1.5 text-[var(--muted-foreground)]">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span>🔥 IQ AI Cực Hạn (Grandmaster)</span>
+              <input id="opt-extreme-iq" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span>✨ Vật phẩm (Laser, Giáp, 3 Tia, Mìn)</span>
+              <input id="opt-powerups" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span>🧱 Tường nứt phá hủy được</span>
+              <input id="opt-destructible" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span>🎬 Slow-Mo pha kết liễu / nảy 2+ băng</span>
+              <input id="opt-slowmo" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span>🔴 Vòng bo thu hẹp (sau 75s)</span>
+              <input id="opt-zone" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Map Size & Roster -->
+        <div class="space-y-2">
+          <div class="font-semibold text-[var(--foreground)]">Kích thước map & Đội hình</div>
+          <div class="flex items-center gap-1.5" id="map-size-picker">
+            <button data-size="small" class="size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium">8×5 Nhanh</button>
+            <button data-size="normal" class="size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold">10×6 Chuẩn</button>
+            <button data-size="large" class="size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium">12×7 Rộng</button>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[var(--muted-foreground)]">Số AI chế độ xem:</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-5ai" class="btn-pill px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold">5 AI</button>
+              <button id="btn-6ai" class="btn-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium">6 AI (+Qwen)</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[var(--muted-foreground)]">Hiển thị FPS:</span>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="opt-fps" type="checkbox" class="accent-[var(--primary)] cursor-pointer" />
+              <span>Bật</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Tank Names -->
+      <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-[var(--foreground)]">Đổi tên các xe tăng (tự lưu)</span>
+          <button id="btn-reset-names" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">Khôi phục tên gốc</button>
+        </div>
+        <div id="name-inputs" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2"></div>
       </div>
     </div>
 
@@ -87,22 +167,24 @@
       <div class="px-3 sm:px-4 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2.5">
           <span class="font-extrabold tracking-wide text-[var(--foreground)]">TANK ARENA</span>
-          <span id="round-subtitle" class="text-[var(--muted-foreground)] font-medium">GRANDMASTER AI • Free-for-all • Ván #1</span>
+          <span id="round-subtitle" class="text-[var(--muted-foreground)] font-medium">GRANDMASTER AI • 10×6 • Ván #1</span>
         </div>
         <div class="flex items-center gap-3">
-          <span id="bullet-counter" class="text-[var(--muted-foreground)] font-mono tabular-nums hidden sm:inline">Đạn trên sân: 0</span>
+          <span id="zone-warning" class="hidden px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 font-semibold animate-pulse">🔴 Vòng bo đang thu!</span>
+          <span id="fps-label" class="hidden text-[var(--muted-foreground)] font-mono tabular-nums">60 FPS</span>
+          <span id="bullet-counter" class="text-[var(--muted-foreground)] font-mono tabular-nums hidden sm:inline">Đạn: 0</span>
           <span id="timer-label" class="font-mono font-bold tabular-nums text-[var(--foreground)] text-sm">0:00.0</span>
         </div>
       </div>
 
       <!-- Playfield + Right Live SCORE Sidebar -->
-      <div class="grid grid-cols-1 lg:grid-cols-[1fr_205px]">
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_210px]">
         <!-- Canvas Area -->
-        <div class="relative bg-white border-b lg:border-b-0 lg:border-r border-[var(--border)]" id="canvas-wrap">
+        <div class="relative border-b lg:border-b-0 lg:border-r border-[var(--border)]" id="canvas-wrap">
           <canvas id="game-canvas" class="w-full h-auto"></canvas>
 
           <!-- End-of-Round Tactical Summary Modal -->
-          <div id="overlay" class="hidden absolute inset-0 flex items-center justify-center p-3 sm:p-5 bg-black/20 backdrop-blur-[1px]">
+          <div id="overlay" class="hidden absolute inset-0 flex items-center justify-center p-3 sm:p-5 bg-black/25 backdrop-blur-[2px]">
             <div class="bg-[var(--card)]/96 border border-[var(--border)] rounded-2xl px-5 py-4 shadow-xl max-w-md w-full space-y-2.5">
               <div id="overlay-title" class="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center justify-center gap-2 text-center"></div>
               <div id="overlay-telemetry" class="text-xs text-[var(--muted-foreground)] text-center leading-relaxed bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2"></div>
@@ -127,9 +209,12 @@
             <div id="side-score-list" class="space-y-1.5"></div>
           </div>
 
-          <!-- Live Event Log -->
+          <!-- Active Power-up Legend / Mini Stats -->
           <div class="space-y-1.5 border-t border-[var(--border)] pt-2">
-            <div class="font-semibold text-[var(--muted-foreground)]">Diễn biến trận đấu</div>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-[var(--muted-foreground)]">Diễn biến trận đấu</span>
+              <span id="record-badge" class="text-[10px] font-mono text-[var(--muted-foreground)]"></span>
+            </div>
             <div id="event-log" class="space-y-1 text-[11px] text-[var(--muted-foreground)] leading-snug min-h-[76px]"></div>
           </div>
         </div>
@@ -139,24 +224,31 @@
       <div id="bottom-score-strip" class="px-3 py-2.5 border-t border-[var(--border)] bg-[var(--background)]/60 grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
     </div>
 
-    <!-- Bottom Info & Settings Row -->
+    <!-- Bottom Info & Controls Row -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-      <!-- AI Personalities Legend -->
+      <!-- AI Personalities & Power-ups Legend -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-[var(--foreground)] flex items-center justify-between">
-          <span>Trí tuệ Cực Hạn của từng AI</span>
+          <span>Vật phẩm & Phong cách AI</span>
           <label class="flex items-center gap-1.5 font-normal text-[var(--muted-foreground)] cursor-pointer">
             <input id="chk-auto-next" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
             Tự qua ván
           </label>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[var(--muted-foreground)] leading-snug">
-          <div><strong style="color:#dc2626">● GPT</strong>: Bóng ma sinh tồn — né đạn tầm xa 2.8s, nấp góc đầu trận, cuối trận khóa góc kết liễu.</div>
-          <div><strong style="color:#7c3aed">● Gemini</strong>: Kỹ sư hình học — giải góc nảy tường <strong>1–3 băng</strong> từ sau vật cản, cực khó chạm tới.</div>
-          <div><strong style="color:#2563eb">● DeepSeek</strong>: Thợ săn ép góc — dồn địch vào ngõ cụt rồi tung <strong>bẫy kẹp 2 viên đạn</strong>.</div>
-          <div><strong style="color:#16a34a">● Claude</strong>: Kỳ thủ kiểm soát — bắn thò thụt (peek-a-boo) đón đầu chính xác, tránh tia ngắm địch.</div>
-          <div><strong style="color:#d97706">● Doubao</strong>: Bão táp đột kích — bọc sườn tốc độ, đánh phá thế phòng thủ bằng góc nảy chéo.</div>
-          <div><strong style="color:#0d9488">● Qwen</strong> (6 AI): Sát thủ phục kích — canh ngã tư, chặn đường rút lui bằng đạn nảy.</div>
+        <div class="flex flex-wrap gap-1.5 text-[11px]">
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">⚡ <strong>Laser</strong>: Tia nảy 2 băng tức thời</span>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">✦ <strong>3 Tia</strong>: Bắn chùm ép góc</span>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">🛡️ <strong>Giáp</strong>: Chặn 1 phát đạn</span>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">🚀 <strong>Turbo</strong>: Tăng tốc +35%</span>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">💣 <strong>Mìn</strong>: Đặt bẫy nổ góc khuất</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-[var(--muted-foreground)] leading-snug pt-1 border-t border-[var(--border)]">
+          <div><strong style="color:#dc2626">● GPT</strong>: Ẩn mình đầu trận, cuối trận kết liễu.</div>
+          <div><strong style="color:#7c3aed">● Gemini</strong>: Tính góc nảy <strong>1–3 băng</strong> sau tường.</div>
+          <div><strong style="color:#2563eb">● DeepSeek</strong>: Ép ngõ cụt & bẫy kẹp 2 viên.</div>
+          <div><strong style="color:#16a34a">● Claude</strong>: Kiểm soát trung tâm & thò thụt.</div>
+          <div><strong style="color:#d97706">● Doubao</strong>: Bọc sườn nhanh, gây áp lực.</div>
+          <div><strong style="color:#0d9488">● Qwen</strong>: Phục kích ngã tư & chặn góc.</div>
         </div>
       </div>
 
@@ -164,7 +256,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2 flex flex-col justify-between">
         <div class="space-y-1.5">
           <div class="font-semibold text-[var(--foreground)] flex items-center justify-between">
-            <span>Điều khiển & Tùy chọn</span>
+            <span>Điều khiển & Phím tắt</span>
             <button id="btn-reset-scores" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer font-normal">
               Đặt lại bảng điểm
             </button>
@@ -202,136 +294,217 @@
   <script>
     (() => {
       // ============================================================
-      // ARENA & PHYSICS CONSTANTS (Tuned for long, razor-sharp duels!)
+      // ARENA THEMES (4 Distinct Polished Visual Styles!)
       // ============================================================
-      const COLS = 10;
-      const ROWS = 6;
-      const CELL = 84;
-      const PAD = 22;
-      const WORLD_W = COLS * CELL + PAD * 2; // 884
-      const WORLD_H = ROWS * CELL + PAD * 2; // 548
+      const THEMES = {
+        classic: {
+          id: 'classic',
+          name: 'Giấy Trắng',
+          icon: '📄',
+          swatch: '#ffffff',
+          bg: '#ffffff',
+          grid: 'rgba(15, 23, 42, 0.035)',
+          wall: '#18181b',
+          wallGlow: null,
+          crackedWall: '#78716c',
+          bullet: '#111827',
+          bulletGlow: null,
+          trail: 'rgba(71, 85, 105, 0.30)',
+          labelBg: 'rgba(255, 255, 255, 0.88)',
+          labelText: '#111827',
+          scorch: 'rgba(15, 23, 42, 0.07)',
+          tread: 'rgba(15, 23, 42, 0.06)',
+          track: '#1f2937',
+          zoneFill: 'rgba(239, 68, 68, 0.11)',
+          zoneStroke: 'rgba(239, 68, 68, 0.72)',
+        },
+        cyberpunk: {
+          id: 'cyberpunk',
+          name: 'Cyber Neon',
+          icon: '🌌',
+          swatch: '#090d16',
+          bg: '#090d16',
+          grid: 'rgba(56, 189, 248, 0.07)',
+          wall: '#38bdf8',
+          wallGlow: 'rgba(56, 189, 248, 0.55)',
+          crackedWall: '#f472b6',
+          bullet: '#f8fafc',
+          bulletGlow: 'rgba(250, 204, 21, 0.8)',
+          trail: 'rgba(56, 189, 248, 0.45)',
+          labelBg: 'rgba(9, 13, 22, 0.82)',
+          labelText: '#f1f5f9',
+          scorch: 'rgba(56, 189, 248, 0.10)',
+          tread: 'rgba(148, 163, 184, 0.08)',
+          track: '#0f172a',
+          zoneFill: 'rgba(244, 63, 94, 0.16)',
+          zoneStroke: 'rgba(244, 63, 94, 0.9)',
+        },
+        sand: {
+          id: 'sand',
+          name: 'Sa Mạc',
+          icon: '🏜️',
+          swatch: '#f3ead8',
+          bg: '#f3ead8',
+          grid: 'rgba(92, 74, 48, 0.065)',
+          wall: '#443c30',
+          wallGlow: null,
+          crackedWall: '#b45309',
+          bullet: '#292524',
+          bulletGlow: null,
+          trail: 'rgba(120, 98, 70, 0.35)',
+          labelBg: 'rgba(243, 234, 216, 0.88)',
+          labelText: '#292524',
+          scorch: 'rgba(68, 60, 48, 0.11)',
+          tread: 'rgba(120, 98, 70, 0.11)',
+          track: '#292524',
+          zoneFill: 'rgba(220, 38, 38, 0.12)',
+          zoneStroke: 'rgba(220, 38, 38, 0.78)',
+        },
+        matrix: {
+          id: 'matrix',
+          name: 'Ma Trận',
+          icon: '🖥️',
+          swatch: '#060c08',
+          bg: '#060c08',
+          grid: 'rgba(34, 197, 94, 0.085)',
+          wall: '#22c55e',
+          wallGlow: 'rgba(34, 197, 94, 0.48)',
+          crackedWall: '#facc15',
+          bullet: '#dcfce7',
+          bulletGlow: 'rgba(74, 222, 128, 0.85)',
+          trail: 'rgba(34, 197, 94, 0.45)',
+          labelBg: 'rgba(6, 12, 8, 0.86)',
+          labelText: '#bbf7d0',
+          scorch: 'rgba(34, 197, 94, 0.12)',
+          tread: 'rgba(34, 197, 94, 0.08)',
+          track: '#052e16',
+          zoneFill: 'rgba(239, 68, 68, 0.17)',
+          zoneStroke: 'rgba(239, 68, 68, 0.9)',
+        },
+      };
+      const THEME_ORDER = ['classic', 'cyberpunk', 'sand', 'matrix'];
 
-      const WALL_THICK = 4.5;
+      const MAP_SIZES = {
+        small:  { cols: 8,  rows: 5, cell: 96, label: '8×5' },
+        normal: { cols: 10, rows: 6, cell: 84, label: '10×6' },
+        large:  { cols: 12, rows: 7, cell: 74, label: '12×7' },
+      };
+
+      const POWERUP_DEFS = [
+        { type: 'laser',   icon: '⚡', label: 'Laser',  color: '#ef4444' },
+        { type: 'scatter', icon: '✦',  label: '3 Tia',  color: '#f59e0b' },
+        { type: 'shield',  icon: '🛡️', label: 'Giáp',   color: '#06b6d4' },
+        { type: 'turbo',   icon: '🚀', label: 'Turbo',  color: '#8b5cf6' },
+        { type: 'mine',    icon: '💣', label: 'Mìn',    color: '#10b981' },
+      ];
+
+      // ============================================================
+      // DYNAMIC ARENA GEOMETRY & CONSTANTS
+      // ============================================================
+      let mapSizeKey = 'normal';
+      let COLS = 10, ROWS = 6, CELL = 84;
+      const PAD = 22;
+      let WORLD_W = COLS * CELL + PAD * 2;
+      let WORLD_H = ROWS * CELL + PAD * 2;
+
+      const WALL_THICK = 4.6;
       const WALL_HALF = WALL_THICK / 2;
 
       const TANK_R = 13.2;
-      const TANK_SPEED = 114;       // agile enough for surgical micro-dodging!
-      const TANK_REV_SPEED = 92;    // strong reverse gear so AI can back-dodge smoothly
-      const TANK_TURN_SPEED = 3.55; // crisp rotation for quick evasion & peek-a-boo
+      const TANK_SPEED = 114;
+      const TANK_REV_SPEED = 92;
+      const TANK_TURN_SPEED = 3.55;
 
       const BULLET_R = 3.0;
-      const BULLET_SPEED = 222;     // readable speed for dramatic 50-100s chess battles
+      const BULLET_SPEED = 222;
       const BULLET_LIFE = 8.4;
       const BULLET_MAX_BOUNCES = 7;
       const SELF_HIT_GRACE = 0.28;
 
-      const AI_PROFILES = [
+      const DEFAULT_AI_PROFILES = [
         {
-          id: 'gpt', name: 'gpt', displayName: 'GPT',
-          color: '#dc2626', stroke: '#7f1d1d',
-          style: 'survivor',
-          roleLabel: 'Bóng ma sinh tồn',
-          maxBullets: 2,
-          fireCooldown: 1.25,
-          maxPlanBounces: 2,
-          dodgeHorizon: 2.85,
-          dodgeMargin: 32,
-          preferredDist: 255,
-          aimTolerance: 0.055,
-          leadFactor: 0.96,
-          preDodgeSens: 1.0,
+          id: 'gpt', defaultName: 'gpt', name: 'gpt', displayName: 'GPT',
+          color: '#dc2626', stroke: '#7f1d1d', style: 'survivor',
+          maxBullets: 2, fireCooldown: 1.24, maxPlanBounces: 2,
+          dodgeHorizon: 2.85, dodgeMargin: 32, preferredDist: 255,
+          aimTolerance: 0.055, leadFactor: 0.96, preDodgeSens: 1.0,
         },
         {
-          id: 'claude', name: 'claude', displayName: 'Claude',
-          color: '#16a34a', stroke: '#14532d',
-          style: 'tactician',
-          roleLabel: 'Kỳ thủ kiểm soát',
-          maxBullets: 2,
-          fireCooldown: 1.15,
-          maxPlanBounces: 3,
-          dodgeHorizon: 2.75,
-          dodgeMargin: 31,
-          preferredDist: 235,
-          aimTolerance: 0.05,
-          leadFactor: 1.0,
-          preDodgeSens: 0.95,
+          id: 'claude', defaultName: 'claude', name: 'claude', displayName: 'Claude',
+          color: '#16a34a', stroke: '#14532d', style: 'tactician',
+          maxBullets: 2, fireCooldown: 1.14, maxPlanBounces: 3,
+          dodgeHorizon: 2.75, dodgeMargin: 31, preferredDist: 235,
+          aimTolerance: 0.05, leadFactor: 1.0, preDodgeSens: 0.95,
         },
         {
-          id: 'deepseek', name: 'deepseek', displayName: 'DeepSeek',
-          color: '#2563eb', stroke: '#1e3a8a',
-          style: 'hunter',
-          roleLabel: 'Thợ săn ép góc',
-          maxBullets: 3,
-          fireCooldown: 1.02,
-          maxPlanBounces: 2,
-          dodgeHorizon: 2.65,
-          dodgeMargin: 30,
-          preferredDist: 160,
-          aimTolerance: 0.06,
-          leadFactor: 0.94,
-          preDodgeSens: 0.9,
+          id: 'deepseek', defaultName: 'deepseek', name: 'deepseek', displayName: 'DeepSeek',
+          color: '#2563eb', stroke: '#1e3a8a', style: 'hunter',
+          maxBullets: 3, fireCooldown: 1.02, maxPlanBounces: 2,
+          dodgeHorizon: 2.65, dodgeMargin: 30, preferredDist: 160,
+          aimTolerance: 0.06, leadFactor: 0.94, preDodgeSens: 0.9,
         },
         {
-          id: 'doubao', name: 'doubao', displayName: 'Doubao',
-          color: '#f59e0b', stroke: '#92400e',
-          style: 'brawler',
-          roleLabel: 'Bão táp đột kích',
-          maxBullets: 3,
-          fireCooldown: 0.96,
-          maxPlanBounces: 2,
-          dodgeHorizon: 2.45,
-          dodgeMargin: 28,
-          preferredDist: 185,
-          aimTolerance: 0.068,
-          leadFactor: 0.85,
-          preDodgeSens: 0.8,
+          id: 'doubao', defaultName: 'doubao', name: 'doubao', displayName: 'Doubao',
+          color: '#f59e0b', stroke: '#92400e', style: 'brawler',
+          maxBullets: 3, fireCooldown: 0.95, maxPlanBounces: 2,
+          dodgeHorizon: 2.45, dodgeMargin: 28, preferredDist: 185,
+          aimTolerance: 0.068, leadFactor: 0.85, preDodgeSens: 0.8,
         },
         {
-          id: 'gemini', name: 'gemini', displayName: 'Gemini',
-          color: '#7c3aed', stroke: '#4c1d95',
-          style: 'ricochet',
-          roleLabel: 'Kỹ sư góc nảy 3 băng',
-          maxBullets: 2,
-          fireCooldown: 1.12,
-          maxPlanBounces: 3,
-          dodgeHorizon: 2.8,
-          dodgeMargin: 31,
-          preferredDist: 260,
-          aimTolerance: 0.048,
-          leadFactor: 0.96,
-          preDodgeSens: 0.95,
+          id: 'gemini', defaultName: 'gemini', name: 'gemini', displayName: 'Gemini',
+          color: '#7c3aed', stroke: '#4c1d95', style: 'ricochet',
+          maxBullets: 2, fireCooldown: 1.12, maxPlanBounces: 3,
+          dodgeHorizon: 2.8, dodgeMargin: 31, preferredDist: 260,
+          aimTolerance: 0.048, leadFactor: 0.96, preDodgeSens: 0.95,
         },
         {
-          id: 'qwen', name: 'qwen', displayName: 'Qwen',
-          color: '#0d9488', stroke: '#115e59',
-          style: 'ambusher',
-          roleLabel: 'Sát thủ phục kích',
-          maxBullets: 2,
-          fireCooldown: 1.08,
-          maxPlanBounces: 2,
-          dodgeHorizon: 2.65,
-          dodgeMargin: 30,
-          preferredDist: 210,
-          aimTolerance: 0.055,
-          leadFactor: 0.95,
-          preDodgeSens: 0.9,
+          id: 'qwen', defaultName: 'qwen', name: 'qwen', displayName: 'Qwen',
+          color: '#0d9488', stroke: '#115e59', style: 'ambusher',
+          maxBullets: 2, fireCooldown: 1.08, maxPlanBounces: 2,
+          dodgeHorizon: 2.65, dodgeMargin: 30, preferredDist: 210,
+          aimTolerance: 0.055, leadFactor: 0.95, preDodgeSens: 0.9,
         },
       ];
 
       const PLAYER_PROFILES = [
         {
           id: 'p1', name: 'Bạn (P1)', displayName: 'Bạn (P1)',
-          color: '#e11d48', stroke: '#881337',
-          control: 'p1', roleLabel: 'Người chơi 1',
-          maxBullets: 3, fireCooldown: 0.45,
+          color: '#e11d48', stroke: '#881337', control: 'p1',
+          maxBullets: 3, fireCooldown: 0.44,
         },
         {
           id: 'p2', name: 'Người 2', displayName: 'Người 2',
-          color: '#0284c7', stroke: '#0c4a6e',
-          control: 'p2', roleLabel: 'Người chơi 2',
-          maxBullets: 3, fireCooldown: 0.45,
+          color: '#0284c7', stroke: '#0c4a6e', control: 'p2',
+          maxBullets: 3, fireCooldown: 0.44,
         },
       ];
+
+      // Load saved preferences cleanly (safe in sandboxed iframes!)
+      function loadPrefs() {
+        try {
+          return JSON.parse(localStorage.getItem('tank_arena_v2_prefs') || '{}');
+        } catch { return {}; }
+      }
+      function savePrefs() {
+        try {
+          const names = {};
+          DEFAULT_AI_PROFILES.forEach(p => { names[p.id] = p.name; });
+          localStorage.setItem('tank_arena_v2_prefs', JSON.stringify({
+            themeKey, mapSizeKey, extremeIQ, powerupsEnabled, destructibleEnabled,
+            slowMoEnabled, zoneEnabled, aiRosterCount, showFps, names,
+          }));
+        } catch {}
+      }
+
+      const saved = loadPrefs();
+      if (saved.names) {
+        DEFAULT_AI_PROFILES.forEach(p => {
+          if (saved.names[p.id] && typeof saved.names[p.id] === 'string') {
+            p.name = saved.names[p.id].slice(0, 14);
+            p.displayName = p.name;
+          }
+        });
+      }
 
       // ============================================================
       // STATE
@@ -339,10 +512,24 @@
       const canvas = document.getElementById('game-canvas');
       const ctx = canvas.getContext('2d');
 
+      // Offscreen static maze cache (huge performance optimization!)
+      const mazeCache = document.createElement('canvas');
+      const mazeCacheCtx = mazeCache.getContext('2d');
+      let mazeCacheDirty = true;
+
+      let themeKey = (saved.themeKey && THEMES[saved.themeKey]) ? saved.themeKey : 'classic';
+      if (saved.mapSizeKey && MAP_SIZES[saved.mapSizeKey]) mapSizeKey = saved.mapSizeKey;
+
       let mode = 'ai';
-      let aiRosterCount = 5;
+      let aiRosterCount = saved.aiRosterCount === 6 ? 6 : 5;
       let botCount = 4;
-      let extremeIQ = true; // DEFAULT: EXTREME GRANDMASTER IQ!
+      let extremeIQ = saved.extremeIQ !== undefined ? !!saved.extremeIQ : true;
+      let powerupsEnabled = saved.powerupsEnabled !== undefined ? !!saved.powerupsEnabled : true;
+      let destructibleEnabled = saved.destructibleEnabled !== undefined ? !!saved.destructibleEnabled : true;
+      let slowMoEnabled = saved.slowMoEnabled !== undefined ? !!saved.slowMoEnabled : true;
+      let zoneEnabled = saved.zoneEnabled !== undefined ? !!saved.zoneEnabled : true;
+      let showFps = !!saved.showFps;
+
       let roundNum = 0;
       let paused = false;
       let speedMult = 1.0;
@@ -352,25 +539,38 @@
 
       let hWalls = [];
       let vWalls = [];
-      let wallSegments = [];
+      let wallSegments = []; // { x1, y1, x2, y2, horiz, isOuter, hp, destructible, r, c }
       let tanks = [];
       let bullets = [];
+      let lasers = [];       // { points, color, life, maxLife }
+      let mines = [];        // { x, y, ownerId, ownerName, color, armTimer, pulse }
+      let powerups = [];     // { type, icon, label, color, x, y, pulse }
       let particles = [];
       let scorchMarks = [];
+      let treadMarks = [];
+      let floatTexts = [];   // { x, y, text, color, life, maxLife }
 
       let matchTime = 0;
       let roundOver = false;
       let roundEndTimer = 0;
       let roundFinishGrace = -1;
       let screenShake = 0;
+      let slowMoTimer = 0;
+      let impactFlash = 0;
+      let powerupSpawnTimer = 6.5;
+      let zoneMargin = 0; // pixels shrunk from outer border past 75s
       let roundEvents = [];
+      let bestBounceRecord = 0;
 
       const scores = {};
       const keys = new Set();
       const touchKeys = new Set();
 
+      // FPS meter
+      let fpsFrames = 0, fpsAccum = 0, currentFps = 60;
+
       // ============================================================
-      // WEB AUDIO SYNTH
+      // WEB AUDIO SYNTH (Expanded for Laser, Shield, Mine, Wall Break!)
       // ============================================================
       let audioCtx = null;
       let lastBounceSound = 0;
@@ -385,21 +585,27 @@
         return audioCtx;
       }
 
-      function playShoot() {
+      function playTone(type, f1, f2, dur, vol = 0.09) {
         const ac = ensureAudio();
         if (!ac) return;
         const now = ac.currentTime;
         const osc = ac.createOscillator();
         const gain = ac.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(68, now + 0.085);
-        gain.gain.setValueAtTime(0.095, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.01);
         osc.connect(gain).connect(ac.destination);
         osc.start(now);
-        osc.stop(now + 0.095);
+        osc.stop(now + dur + 0.015);
       }
+
+      function playShoot() { playTone('triangle', 225, 68, 0.085, 0.095); }
+      function playLaser() { playTone('sawtooth', 980, 190, 0.22, 0.11); }
+      function playPickup() { playTone('sine', 520, 880, 0.14, 0.085); }
+      function playShieldBreak() { playTone('square', 680, 180, 0.16, 0.09); }
+      function playWallBreak() { playTone('sawtooth', 160, 48, 0.15, 0.12); }
 
       function playBounce() {
         const ac = ensureAudio();
@@ -407,16 +613,7 @@
         const now = ac.currentTime;
         if (now - lastBounceSound < 0.05) return;
         lastBounceSound = now;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(560 + Math.random() * 120, now);
-        osc.frequency.exponentialRampToValueAtTime(290, now + 0.032);
-        gain.gain.setValueAtTime(0.038, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
-        osc.connect(gain).connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.04);
+        playTone('sine', 560 + Math.random() * 120, 290, 0.032, 0.038);
       }
 
       function playExplosion() {
@@ -438,17 +635,7 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
         src.connect(filter).connect(gain).connect(ac.destination);
         src.start(now);
-
-        const osc = ac.createOscillator();
-        const og = ac.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(115, now);
-        osc.frequency.exponentialRampToValueAtTime(32, now + 0.24);
-        og.gain.setValueAtTime(0.2, now);
-        og.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(og).connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.26);
+        playTone('sine', 115, 32, 0.24, 0.19);
       }
 
       function playWinChime() {
@@ -470,11 +657,77 @@
       }
 
       // ============================================================
-      // TACTICAL MAZE GENERATOR (10x6 rich cover & corridors)
+      // MAZE GENERATOR + DESTRUCTIBLE WALLS + OFFSCREEN CACHE
       // ============================================================
+      function applyMapDimensions() {
+        const cfg = MAP_SIZES[mapSizeKey] || MAP_SIZES.normal;
+        COLS = cfg.cols;
+        ROWS = cfg.rows;
+        CELL = cfg.cell;
+        WORLD_W = COLS * CELL + PAD * 2;
+        WORLD_H = ROWS * CELL + PAD * 2;
+        mazeCacheDirty = true;
+      }
+
+      function rebuildWallSegments() {
+        wallSegments = [];
+        // Outer & solid walls merged for clean physics; cracked destructible walls kept single-cell so they break cleanly!
+        for (let r = 0; r <= ROWS; r++) {
+          let c = 0;
+          while (c < COLS) {
+            const val = hWalls[r][c];
+            if (!val) { c++; continue; }
+            if (val === 2) {
+              wallSegments.push({
+                x1: PAD + c * CELL, y1: PAD + r * CELL,
+                x2: PAD + (c + 1) * CELL, y2: PAD + r * CELL,
+                horiz: true, isOuter: false, destructible: true, hp: 2, r, c,
+              });
+              c++;
+            } else {
+              const start = c;
+              while (c < COLS && hWalls[r][c] === 1) c++;
+              wallSegments.push({
+                x1: PAD + start * CELL, y1: PAD + r * CELL,
+                x2: PAD + c * CELL, y2: PAD + r * CELL,
+                horiz: true, isOuter: (r === 0 || r === ROWS), destructible: false, hp: 99,
+              });
+            }
+          }
+        }
+        for (let c = 0; c <= COLS; c++) {
+          let r = 0;
+          while (r < ROWS) {
+            const val = vWalls[r][c];
+            if (!val) { r++; continue; }
+            if (val === 2) {
+              wallSegments.push({
+                x1: PAD + c * CELL, y1: PAD + r * CELL,
+                x2: PAD + c * CELL, y2: PAD + (r + 1) * CELL,
+                horiz: false, isOuter: false, destructible: true, hp: 2, r, c,
+              });
+              r++;
+            } else {
+              const start = r;
+              while (r < ROWS && vWalls[r][c] === 1) r++;
+              wallSegments.push({
+                x1: PAD + c * CELL, y1: PAD + start * CELL,
+                x2: PAD + c * CELL, y2: PAD + r * CELL,
+                horiz: false, isOuter: (c === 0 || c === COLS), destructible: false, hp: 99,
+              });
+            }
+          }
+        }
+        mazeCacheDirty = true;
+        // Invalidate cached BFS maps on all tanks whenever maze topology changes!
+        for (const t of tanks) t.cachedBfsKey = null;
+      }
+
       function generateMaze() {
-        hWalls = Array.from({ length: ROWS + 1 }, () => Array(COLS).fill(true));
-        vWalls = Array.from({ length: ROWS }, () => Array(COLS + 1).fill(true));
+        applyMapDimensions();
+        // 0 = open, 1 = solid wall, 2 = destructible cracked wall
+        hWalls = Array.from({ length: ROWS + 1 }, () => Array(COLS).fill(1));
+        vWalls = Array.from({ length: ROWS }, () => Array(COLS + 1).fill(1));
 
         const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
         const stack = [];
@@ -497,75 +750,104 @@
             const nr = r + d[0], nc = c + d[1];
             if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited[nr][nc]) unvisited.push(d);
           }
-          if (unvisited.length === 0) {
-            stack.pop();
-          } else {
+          if (unvisited.length === 0) stack.pop();
+          else {
             const d = unvisited[Math.floor(Math.random() * unvisited.length)];
-            if (d[2] === 'h') hWalls[r + d[3]][c + d[4]] = false;
-            else vWalls[r + d[3]][c + d[4]] = false;
+            if (d[2] === 'h') hWalls[r + d[3]][c + d[4]] = 0;
+            else vWalls[r + d[3]][c + d[4]] = 0;
             visited[r + d[0]][c + d[1]] = true;
             stack.push([r + d[0], c + d[1]]);
           }
         }
 
-        // Open ~27% interior walls: strong cover walls for peek-a-boo & multi-bounce chess!
+        // Open ~27% interior walls, and mark ~16% of remaining interior walls as cracked destructible walls!
         for (let r = 1; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            if (hWalls[r][c] && Math.random() < 0.27) hWalls[r][c] = false;
+            if (hWalls[r][c] === 1) {
+              const rnd = Math.random();
+              if (rnd < 0.27) hWalls[r][c] = 0;
+              else if (destructibleEnabled && rnd < 0.42) hWalls[r][c] = 2;
+            }
           }
         }
         for (let r = 0; r < ROWS; r++) {
           for (let c = 1; c < COLS; c++) {
-            if (vWalls[r][c] && Math.random() < 0.27) vWalls[r][c] = false;
+            if (vWalls[r][c] === 1) {
+              const rnd = Math.random();
+              if (rnd < 0.27) vWalls[r][c] = 0;
+              else if (destructibleEnabled && rnd < 0.42) vWalls[r][c] = 2;
+            }
           }
         }
+        rebuildWallSegments();
+      }
 
-        wallSegments = [];
-        for (let r = 0; r <= ROWS; r++) {
-          let c = 0;
-          while (c < COLS) {
-            if (!hWalls[r][c]) { c++; continue; }
-            const start = c;
-            while (c < COLS && hWalls[r][c]) c++;
-            wallSegments.push({
-              x1: PAD + start * CELL, y1: PAD + r * CELL,
-              x2: PAD + c * CELL,     y2: PAD + r * CELL,
-              horiz: true,
-              isOuter: (r === 0 || r === ROWS),
-            });
-          }
+      function renderMazeCache(dpr) {
+        const theme = THEMES[themeKey] || THEMES.classic;
+        mazeCache.width = WORLD_W * dpr;
+        mazeCache.height = WORLD_H * dpr;
+        const c = mazeCacheCtx;
+        c.save();
+        c.scale(dpr, dpr);
+
+        c.fillStyle = theme.bg;
+        c.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        // Grid lines
+        c.strokeStyle = theme.grid;
+        c.lineWidth = 1;
+        c.beginPath();
+        for (let col = 1; col < COLS; col++) { const x = PAD + col * CELL; c.moveTo(x, PAD); c.lineTo(x, PAD + ROWS * CELL); }
+        for (let row = 1; row < ROWS; row++) { const y = PAD + row * CELL; c.moveTo(PAD, y); c.lineTo(PAD + COLS * CELL, y); }
+        c.stroke();
+
+        // Solid Walls (with optional Cyberpunk/Matrix glow!)
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        if (theme.wallGlow) {
+          c.shadowColor = theme.wallGlow;
+          c.shadowBlur = 10;
         }
-        for (let c = 0; c <= COLS; c++) {
-          let r = 0;
-          while (r < ROWS) {
-            if (!vWalls[r][c]) { r++; continue; }
-            const start = r;
-            while (r < ROWS && vWalls[r][c]) r++;
-            wallSegments.push({
-              x1: PAD + c * CELL, y1: PAD + start * CELL,
-              x2: PAD + c * CELL, y2: PAD + r * CELL,
-              horiz: false,
-              isOuter: (c === 0 || c === COLS),
-            });
-          }
+        c.strokeStyle = theme.wall;
+        c.lineWidth = WALL_THICK;
+        c.beginPath();
+        for (let i = 0; i < wallSegments.length; i++) {
+          const s = wallSegments[i];
+          if (s.destructible) continue;
+          c.moveTo(s.x1, s.y1); c.lineTo(s.x2, s.y2);
         }
+        c.stroke();
+
+        // Destructible Cracked Walls (dashed/beveled styling!)
+        c.shadowBlur = theme.wallGlow ? 6 : 0;
+        for (let i = 0; i < wallSegments.length; i++) {
+          const s = wallSegments[i];
+          if (!s.destructible) continue;
+          c.strokeStyle = theme.crackedWall;
+          c.lineWidth = s.hp === 1 ? WALL_THICK - 1.2 : WALL_THICK;
+          c.setLineDash(s.hp === 1 ? [6, 6] : [14, 5]);
+          c.beginPath();
+          c.moveTo(s.x1, s.y1); c.lineTo(s.x2, s.y2);
+          c.stroke();
+        }
+        c.setLineDash([]);
+        c.shadowBlur = 0;
+        c.restore();
+        mazeCacheDirty = false;
       }
 
       // ============================================================
       // GEOMETRY, RAYCAST & MULTI-BOUNCE SIMULATOR
       // ============================================================
       function closestPointOnSeg(px, py, s) {
-        const dx = s.x2 - s.x1;
-        const dy = s.y2 - s.y1;
+        const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
         const lenSq = dx * dx + dy * dy;
         let t = 0;
         if (lenSq > 0) {
           t = ((px - s.x1) * dx + (py - s.y1) * dy) / lenSq;
-          if (t < 0) t = 0;
-          else if (t > 1) t = 1;
+          if (t < 0) t = 0; else if (t > 1) t = 1;
         }
-        const cx = s.x1 + t * dx;
-        const cy = s.y1 + t * dy;
+        const cx = s.x1 + t * dx, cy = s.y1 + t * dy;
         return { cx, cy, dx: px - cx, dy: py - cy, distSq: (px - cx) ** 2 + (py - cy) ** 2 };
       }
 
@@ -586,72 +868,52 @@
       }
 
       function raycastWalls(ox, oy, dx, dy, maxDist = 1400) {
-        let bestT = maxDist;
-        let hitSeg = null;
-        let nx = 0, ny = 0;
-
+        let bestT = maxDist, hitSeg = null, nx = 0, ny = 0;
         for (let i = 0; i < wallSegments.length; i++) {
           const s = wallSegments[i];
-          const sx = s.x2 - s.x1;
-          const sy = s.y2 - s.y1;
+          const sx = s.x2 - s.x1, sy = s.y2 - s.y1;
           const denom = dx * sy - dy * sx;
           if (Math.abs(denom) < 1e-7) continue;
-
-          const qpx = s.x1 - ox;
-          const qpy = s.y1 - oy;
+          const qpx = s.x1 - ox, qpy = s.y1 - oy;
           const t = (qpx * sy - qpy * sx) / denom;
           const u = (qpx * dy - qpy * dx) / denom;
-
           const segLen = Math.abs(sx) + Math.abs(sy);
           const padU = (WALL_HALF + BULLET_R) / Math.max(1, segLen);
           if (t > 0.6 && t < bestT && u >= -padU && u <= 1 + padU) {
-            bestT = t;
-            hitSeg = s;
-            if (s.horiz) {
-              nx = 0;
-              ny = dy > 0 ? -1 : 1;
-            } else {
-              nx = dx > 0 ? -1 : 1;
-              ny = 0;
-            }
+            bestT = t; hitSeg = s;
+            if (s.horiz) { nx = 0; ny = dy > 0 ? -1 : 1; }
+            else { nx = dx > 0 ? -1 : 1; ny = 0; }
           }
         }
         return { hit: hitSeg !== null, t: bestT, x: ox + dx * bestT, y: oy + dy * bestT, nx, ny, seg: hitSeg };
       }
 
       function rayHitsCircle(ox, oy, dx, dy, maxDist, cx, cy, rad) {
-        const fx = cx - ox;
-        const fy = cy - oy;
+        const fx = cx - ox, fy = cy - oy;
         const proj = fx * dx + fy * dy;
         if (proj < 0 || proj > maxDist) return -1;
         const perpSq = (fx * fx + fy * fy) - proj * proj;
-        if (perpSq <= rad * rad) return proj;
-        return -1;
+        return perpSq <= rad * rad ? proj : -1;
       }
 
       function reflectPointAcrossWall(px, py, w) {
-        if (w.horiz) return { x: px, y: 2 * w.y1 - py };
-        return { x: 2 * w.x1 - px, y: py };
+        return w.horiz ? { x: px, y: 2 * w.y1 - py } : { x: 2 * w.x1 - px, y: py };
       }
 
       function hasLineOfSight(x1, y1, x2, y2) {
-        const dx = x2 - x1, dy = y2 - y1;
-        const d = Math.hypot(dx, dy);
+        const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
         if (d < 1) return true;
         const hit = raycastWalls(x1, y1, dx / d, dy / d, d);
         return !hit.hit || hit.t >= d - 6;
       }
 
-      // Trace a planned shot up to `maxBounces`, ALSO verifying zero boomerang suicide for 2 extra bounces!
       function traceShotPlan(shooter, angle, targetPos, targetRadius, maxBounces) {
         const barrelLen = TANK_R + 6;
         let dx = Math.cos(angle), dy = Math.sin(angle);
-
         const muzzleCheck = raycastWalls(shooter.x, shooter.y, dx, dy, barrelLen + 4);
         if (muzzleCheck.hit && muzzleCheck.t < barrelLen + 2) return { ok: false };
 
-        let ox = shooter.x + dx * barrelLen;
-        let oy = shooter.y + dy * barrelLen;
+        let ox = shooter.x + dx * barrelLen, oy = shooter.y + dy * barrelLen;
         let totalDist = 0;
         const maxTotalDist = BULLET_SPEED * (maxBounces === 0 ? 3.2 : (maxBounces === 1 ? 3.8 : 4.7));
         const points = [{ x: ox, y: oy }];
@@ -659,63 +921,40 @@
         for (let b = 0; b <= maxBounces; b++) {
           const rem = maxTotalDist - totalDist;
           if (rem <= 5) break;
-
           const hit = raycastWalls(ox, oy, dx, dy, rem);
           const segLen = hit.hit ? Math.max(0, hit.t - (WALL_HALF + BULLET_R)) : rem;
 
-          // Strict self-safety: NEVER fire a bounce that sweeps back over our own hull!
-          if (b >= 1) {
-            const selfD = rayHitsCircle(ox, oy, dx, dy, segLen, shooter.x, shooter.y, TANK_R + 18);
-            if (selfD >= 0) return { ok: false };
+          if (b >= 1 && rayHitsCircle(ox, oy, dx, dy, segLen, shooter.x, shooter.y, TANK_R + 18) >= 0) {
+            return { ok: false };
           }
-
           const targetD = rayHitsCircle(ox, oy, dx, dy, segLen, targetPos.x, targetPos.y, targetRadius);
           if (targetD >= 0) {
-            const hitX = ox + dx * targetD;
-            const hitY = oy + dy * targetD;
-            points.push({ x: hitX, y: hitY });
-
-            // Zero-suicide post-miss check: if enemy dodges, ensure next bounce doesn't immediately boomerang into shooter
+            points.push({ x: ox + dx * targetD, y: oy + dy * targetD });
             if (hit.hit && (totalDist + hit.t) < 260) {
               const dot = dx * hit.nx + dy * hit.ny;
-              const rdx = dx - 2 * dot * hit.nx;
-              const rdy = dy - 2 * dot * hit.ny;
-              const backHit = rayHitsCircle(hit.x, hit.y, rdx, rdy, 210, shooter.x, shooter.y, TANK_R + 16);
-              if (backHit >= 0 && targetD > 45) return { ok: false };
+              const rdx = dx - 2 * dot * hit.nx, rdy = dy - 2 * dot * hit.ny;
+              if (rayHitsCircle(hit.x, hit.y, rdx, rdy, 210, shooter.x, shooter.y, TANK_R + 16) >= 0 && targetD > 45) {
+                return { ok: false };
+              }
             }
-
-            return {
-              ok: true,
-              bounces: b,
-              angle,
-              flightTime: (totalDist + targetD) / BULLET_SPEED,
-              dist: totalDist + targetD,
-              points,
-            };
+            return { ok: true, bounces: b, angle, flightTime: (totalDist + targetD) / BULLET_SPEED, dist: totalDist + targetD, points };
           }
-
           if (!hit.hit) break;
-          ox = ox + dx * segLen;
-          oy = oy + dy * segLen;
+          ox += dx * segLen; oy += dy * segLen;
           points.push({ x: ox, y: oy });
           totalDist += segLen;
-
           const dot = dx * hit.nx + dy * hit.ny;
-          dx = dx - 2 * dot * hit.nx;
-          dy = dy - 2 * dot * hit.ny;
+          dx -= 2 * dot * hit.nx; dy -= 2 * dot * hit.ny;
         }
         return { ok: false };
       }
 
-      // Predict bullet path up to 2.9s and 5 wall bounces (for Grandmaster foresight!)
       function buildBulletPrediction(b, horizonSec = 2.9) {
         const segs = [];
         let x = b.x, y = b.y;
         const spd = Math.hypot(b.vx, b.vy);
         if (spd < 1) return segs;
-
-        let dx = b.vx / spd, dy = b.vy / spd;
-        let t = 0;
+        let dx = b.vx / spd, dy = b.vy / spd, t = 0;
         const maxT = Math.min(horizonSec, Math.max(0.05, b.life - b.age));
         const maxB = extremeIQ ? 5 : 3;
 
@@ -725,21 +964,12 @@
           const hit = raycastWalls(x, y, dx, dy, maxDist);
           const dist = hit.hit ? Math.max(0.5, hit.t - (WALL_HALF + BULLET_R)) : maxDist;
           const dtSeg = dist / spd;
-          const nx2 = x + dx * dist;
-          const ny2 = y + dy * dist;
-
-          segs.push({
-            x1: x, y1: y, x2: nx2, y2: ny2,
-            t1: t, t2: t + dtSeg,
-            dx, dy, spd,
-            bounceIndex: b.bounces + bounce,
-          });
-
+          const nx2 = x + dx * dist, ny2 = y + dy * dist;
+          segs.push({ x1: x, y1: y, x2: nx2, y2: ny2, t1: t, t2: t + dtSeg, dx, dy, spd });
           x = nx2; y = ny2; t += dtSeg;
           if (!hit.hit) break;
           const dot = dx * hit.nx + dy * hit.ny;
-          dx = dx - 2 * dot * hit.nx;
-          dy = dy - 2 * dot * hit.ny;
+          dx -= 2 * dot * hit.nx; dy -= 2 * dot * hit.ny;
         }
         return segs;
       }
@@ -750,24 +980,23 @@
         const q = [[sr, sc]];
         dist[sr][sc] = 0;
         let head = 0;
-
         while (head < q.length) {
           const [r, c] = q[head++];
           const d = dist[r][c] + 1;
-          if (r > 0 && !hWalls[r][c] && dist[r - 1][c] === 999) {
-            dist[r - 1][c] = d; parent[r - 1][c] = [r, c]; q.push([r - 1, c]);
-          }
-          if (r < ROWS - 1 && !hWalls[r + 1][c] && dist[r + 1][c] === 999) {
-            dist[r + 1][c] = d; parent[r + 1][c] = [r, c]; q.push([r + 1, c]);
-          }
-          if (c > 0 && !vWalls[r][c] && dist[r][c - 1] === 999) {
-            dist[r][c - 1] = d; parent[r][c - 1] = [r, c]; q.push([r, c - 1]);
-          }
-          if (c < COLS - 1 && !vWalls[r][c + 1] && dist[r][c + 1] === 999) {
-            dist[r][c + 1] = d; parent[r][c + 1] = [r, c]; q.push([r, c + 1]);
-          }
+          if (r > 0 && !hWalls[r][c] && dist[r - 1][c] === 999) { dist[r - 1][c] = d; parent[r - 1][c] = [r, c]; q.push([r - 1, c]); }
+          if (r < ROWS - 1 && !hWalls[r + 1][c] && dist[r + 1][c] === 999) { dist[r + 1][c] = d; parent[r + 1][c] = [r, c]; q.push([r + 1, c]); }
+          if (c > 0 && !vWalls[r][c] && dist[r][c - 1] === 999) { dist[r][c - 1] = d; parent[r][c - 1] = [r, c]; q.push([r, c - 1]); }
+          if (c < COLS - 1 && !vWalls[r][c + 1] && dist[r][c + 1] === 999) { dist[r][c + 1] = d; parent[r][c + 1] = [r, c]; q.push([r, c + 1]); }
         }
         return { dist, parent };
+      }
+
+      function getTankBFS(tank, r, c) {
+        const key = `${r},${c}`;
+        if (tank.cachedBfsKey === key && tank.cachedBfs) return tank.cachedBfs;
+        tank.cachedBfsKey = key;
+        tank.cachedBfs = bfsDistancesFrom(r, c);
+        return tank.cachedBfs;
       }
 
       function nextStepFromBFS(sr, sc, tr, tc, bfs) {
@@ -781,12 +1010,12 @@
       }
 
       function countCellExits(r, c) {
-        let exits = 0;
-        if (r > 0 && !hWalls[r][c]) exits++;
-        if (r < ROWS - 1 && !hWalls[r + 1][c]) exits++;
-        if (c > 0 && !vWalls[r][c]) exits++;
-        if (c < COLS - 1 && !vWalls[r][c + 1]) exits++;
-        return exits;
+        let e = 0;
+        if (r > 0 && !hWalls[r][c]) e++;
+        if (r < ROWS - 1 && !hWalls[r + 1][c]) e++;
+        if (c > 0 && !vWalls[r][c]) e++;
+        if (c < COLS - 1 && !vWalls[r][c + 1]) e++;
+        return e;
       }
 
       function getCellNeighbors(r, c) {
@@ -805,13 +1034,15 @@
           const cp = closestPointOnSeg(px, py, wallSegments[i]);
           if (cp.distSq < margin * margin) {
             const d = Math.sqrt(cp.distSq);
-            if (d > 1e-4) {
-              px += (cp.dx / d) * (margin - d);
-              py += (cp.dy / d) * (margin - d);
-            }
+            if (d > 1e-4) { px += (cp.dx / d) * (margin - d); py += (cp.dy / d) * (margin - d); }
           }
         }
         return { x: px, y: py };
+      }
+
+      function addFloatText(x, y, text, color = '#111827') {
+        floatTexts.push({ x, y, text, color, life: 1.25, maxLife: 1.25 });
+        if (floatTexts.length > 14) floatTexts.shift();
       }
 
       // ============================================================
@@ -820,17 +1051,13 @@
       function ensureScore(cfg) {
         if (!scores[cfg.id]) {
           scores[cfg.id] = {
-            id: cfg.id,
-            name: cfg.name,
-            displayName: cfg.displayName,
-            color: cfg.color,
-            stroke: cfg.stroke,
-            roleLabel: cfg.roleLabel,
-            points: 0,
-            roundKills: 0,
-            totalKills: 0,
-            wins: 0,
+            id: cfg.id, name: cfg.name, displayName: cfg.displayName,
+            color: cfg.color, stroke: cfg.stroke,
+            points: 0, roundKills: 0, totalKills: 0, wins: 0,
           };
+        } else {
+          scores[cfg.id].name = cfg.name;
+          scores[cfg.id].displayName = cfg.displayName;
         }
       }
 
@@ -838,7 +1065,6 @@
         const all = [];
         for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) all.push({ r, c });
         const chosen = [all[Math.floor(Math.random() * all.length)]];
-
         while (chosen.length < count) {
           let best = null, bestScore = -1;
           for (const cand of all) {
@@ -851,8 +1077,7 @@
             const sc = minD + Math.random() * 0.35;
             if (sc > bestScore) { bestScore = sc; best = cand; }
           }
-          if (best) chosen.push(best);
-          else break;
+          if (best) chosen.push(best); else break;
         }
         return chosen;
       }
@@ -862,25 +1087,34 @@
         generateMaze();
 
         bullets = [];
+        lasers = [];
+        mines = [];
+        powerups = [];
         particles = [];
         scorchMarks = [];
+        treadMarks = [];
+        floatTexts = [];
         roundEvents = [];
         matchTime = 0;
         roundOver = false;
         roundEndTimer = 0;
         roundFinishGrace = -1;
         screenShake = 0;
+        slowMoTimer = 0;
+        impactFlash = 0;
+        zoneMargin = 0;
+        powerupSpawnTimer = 6.5;
 
         const roster = [];
         if (mode === 'ai') {
-          AI_PROFILES.slice(0, aiRosterCount).forEach(p => roster.push({ ...p, isAI: true }));
+          DEFAULT_AI_PROFILES.slice(0, aiRosterCount).forEach(p => roster.push({ ...p, isAI: true }));
         } else if (mode === '1p') {
           roster.push({ ...PLAYER_PROFILES[0], isAI: false });
-          for (let i = 0; i < botCount; i++) roster.push({ ...AI_PROFILES[i % AI_PROFILES.length], isAI: true });
+          for (let i = 0; i < botCount; i++) roster.push({ ...DEFAULT_AI_PROFILES[i % DEFAULT_AI_PROFILES.length], isAI: true });
         } else {
           roster.push({ ...PLAYER_PROFILES[0], isAI: false });
           roster.push({ ...PLAYER_PROFILES[1], isAI: false });
-          for (let i = 0; i < Math.min(botCount, 4); i++) roster.push({ ...AI_PROFILES[i % AI_PROFILES.length], isAI: true });
+          for (let i = 0; i < Math.min(botCount, 4); i++) roster.push({ ...DEFAULT_AI_PROFILES[i % DEFAULT_AI_PROFILES.length], isAI: true });
         }
 
         const spawns = pickFairSpawns(roster.length);
@@ -890,37 +1124,29 @@
           const pos = cellCenter(spawns[idx].r, spawns[idx].c);
           return {
             ...cfg,
-            x: pos.x, y: pos.y,
-            vx: 0, vy: 0,
+            x: pos.x, y: pos.y, vx: 0, vy: 0,
             angle: Math.random() * Math.PI * 2,
             alive: true,
             cooldown: 0.8 + Math.random() * 0.4,
             recoil: 0,
             treadOffset: 0,
+            treadEmitDist: 0,
+            // Power-up slots
+            shield: false,
+            weapon: null,       // { type: 'laser'|'scatter'|'mine', charges }
+            turboTimer: 0,
             // Telemetry
-            totalTime: 0,
-            idleTime: 0,
-            earlyTotalTime: 0,
-            earlyIdleTime: 0,
-            firstShotTime: null,
-            shotsFired: 0,
-            dodgesCount: 0,
-            closestDodgePx: Infinity,
+            totalTime: 0, idleTime: 0, earlyTotalTime: 0, earlyIdleTime: 0,
+            firstShotTime: null, shotsFired: 0, dodgesCount: 0, closestDodgePx: Infinity,
             // AI Brain State
+            cachedBfsKey: null, cachedBfs: null,
             aiPlanTimer: Math.random() * 0.1,
-            aiShotPlan: null,
-            aiGoalInfo: null,
+            aiShotPlan: null, aiGoalInfo: null,
             aiStateLabel: 'Phân tích map',
             aiDodgePath: null,
-            aiAimHoldTime: 0,
-            aiRepositionTimer: 0,
-            aiPatrolCell: null,
-            aiNoActionTime: 0,
-            aiStuckTimer: 0,
-            aiPeekRetreatTimer: 0,
-            lastCheckX: pos.x,
-            lastCheckY: pos.y,
-            lastMoveT: 0,
+            aiAimHoldTime: 0, aiRepositionTimer: 0, aiPatrolCell: null,
+            aiNoActionTime: 0, aiStuckTimer: 0, aiPeekRetreatTimer: 0,
+            lastCheckX: pos.x, lastCheckY: pos.y, lastMoveT: 0,
           };
         });
 
@@ -929,7 +1155,7 @@
       }
 
       // ============================================================
-      // SHOOTING & DESTRUCTION
+      // WEAPONS, POWER-UPS & DESTRUCTION
       // ============================================================
       function activeBulletsOf(tankId) {
         let n = 0;
@@ -938,304 +1164,366 @@
       }
 
       let nextBulletId = 1;
+      function fireLaserWeapon(tank) {
+        const barrelLen = TANK_R + 6;
+        let dx = Math.cos(tank.angle), dy = Math.sin(tank.angle);
+        let ox = tank.x + dx * barrelLen, oy = tank.y + dy * barrelLen;
+        const pts = [{ x: ox, y: oy }];
+        let rem = 1050;
+        let hitCount = 0;
+
+        for (let b = 0; b <= 2 && rem > 10; b++) {
+          const hit = raycastWalls(ox, oy, dx, dy, rem);
+          const segLen = hit.hit ? hit.t : rem;
+          // Check tanks along laser segment
+          for (const t of tanks) {
+            if (!t.alive) continue;
+            if (b === 0 && t.id === tank.id) continue;
+            const dHit = rayHitsCircle(ox, oy, dx, dy, segLen, t.x, t.y, TANK_R + 2);
+            if (dHit >= 0) {
+              hitTankWithAttack(t, tank.id, tank.displayName, b, 'laser');
+              hitCount++;
+            }
+          }
+          ox += dx * segLen; oy += dy * segLen;
+          pts.push({ x: ox, y: oy });
+          rem -= segLen;
+          if (!hit.hit) break;
+          // Laser breaks cracked walls on bounce!
+          if (hit.seg && hit.seg.destructible) damageWallSegment(hit.seg, 2);
+          const dot = dx * hit.nx + dy * hit.ny;
+          dx -= 2 * dot * hit.nx; dy -= 2 * dot * hit.ny;
+        }
+
+        lasers.push({ points: pts, color: tank.color, life: 0.36, maxLife: 0.36 });
+        tank.recoil = 6;
+        screenShake = Math.max(screenShake, 4.5);
+        playLaser();
+      }
+
       function fireTank(tank) {
         if (!tank.alive || tank.cooldown > 0) return;
-        const limit = tank.maxBullets || 3;
-        if (activeBulletsOf(tank.id) >= limit) return;
+
+        // Special weapons first!
+        if (tank.weapon) {
+          if (tank.weapon.type === 'laser') {
+            tank.weapon.charges--;
+            if (tank.weapon.charges <= 0) tank.weapon = null;
+            if (tank.firstShotTime === null) tank.firstShotTime = matchTime;
+            tank.shotsFired++;
+            tank.cooldown = 0.85;
+            fireLaserWeapon(tank);
+            return;
+          }
+          if (tank.weapon.type === 'mine') {
+            tank.weapon.charges--;
+            if (tank.weapon.charges <= 0) tank.weapon = null;
+            mines.push({
+              x: tank.x - Math.cos(tank.angle) * (TANK_R + 4),
+              y: tank.y - Math.sin(tank.angle) * (TANK_R + 4),
+              ownerId: tank.id, ownerName: tank.displayName, color: tank.color,
+              armTimer: 1.15, pulse: 0,
+            });
+            tank.cooldown = 0.5;
+            playPickup();
+            return;
+          }
+        }
+
+        const isScatter = tank.weapon && tank.weapon.type === 'scatter';
+        const limit = isScatter ? (tank.maxBullets + 3) : (tank.maxBullets || 3);
+        if (!isScatter && activeBulletsOf(tank.id) >= limit) return;
+
+        const angles = isScatter ? [-0.17, 0, 0.17] : [0];
+        if (isScatter) {
+          tank.weapon.charges--;
+          if (tank.weapon.charges <= 0) tank.weapon = null;
+        }
 
         const barrelLen = TANK_R + 6;
-        const dx = Math.cos(tank.angle), dy = Math.sin(tank.angle);
-        const wallChk = raycastWalls(tank.x, tank.y, dx, dy, barrelLen + 2);
-        const dist = wallChk.hit ? Math.max(4, wallChk.t - WALL_HALF - BULLET_R - 1) : barrelLen;
-        const sx = tank.x + dx * dist;
-        const sy = tank.y + dy * dist;
+        for (const off of angles) {
+          const a = tank.angle + off;
+          const dx = Math.cos(a), dy = Math.sin(a);
+          const wallChk = raycastWalls(tank.x, tank.y, dx, dy, barrelLen + 2);
+          const dist = wallChk.hit ? Math.max(4, wallChk.t - WALL_HALF - BULLET_R - 1) : barrelLen;
+          const sx = tank.x + dx * dist, sy = tank.y + dy * dist;
 
-        const b = {
-          id: nextBulletId++,
-          x: sx, y: sy,
-          vx: dx * BULLET_SPEED, vy: dy * BULLET_SPEED,
-          ownerId: tank.id,
-          ownerName: tank.displayName,
-          ownerColor: tank.color,
-          age: 0,
-          life: BULLET_LIFE,
-          bounces: 0,
-          trail: [{ x: sx, y: sy }],
-          predPath: [],
-          dodgedBy: new Set(),
-        };
-        b.predPath = buildBulletPrediction(b, extremeIQ ? 2.9 : 1.9);
-        bullets.push(b);
+          const b = {
+            id: nextBulletId++, x: sx, y: sy,
+            vx: dx * BULLET_SPEED, vy: dy * BULLET_SPEED,
+            ownerId: tank.id, ownerName: tank.displayName, ownerColor: tank.color,
+            age: 0, life: isScatter ? 4.4 : BULLET_LIFE, bounces: 0,
+            trail: [{ x: sx, y: sy }], predPath: [], dodgedBy: new Set(),
+          };
+          b.predPath = buildBulletPrediction(b, extremeIQ ? 2.9 : 1.9);
+          bullets.push(b);
+        }
 
         if (tank.firstShotTime === null) tank.firstShotTime = matchTime;
         tank.shotsFired++;
         tank.recoil = 4.2;
-        // Endgame slight tempo boost past 65s so final 1v1 stays super exciting!
         const endgameSpeedup = matchTime > 65 ? 0.85 : 1.0;
         tank.cooldown = (tank.fireCooldown || 0.95) * endgameSpeedup;
 
-        // Claude / Gemini peek-a-boo instinct: right after firing a direct shot in open corridor, briefly duck back!
         if (tank.isAI && extremeIQ && (tank.style === 'tactician' || tank.style === 'ricochet' || tank.style === 'survivor')) {
-          tank.aiPeekRetreatTimer = 0.42;
+          tank.aiPeekRetreatTimer = 0.4;
         }
 
+        const mx = tank.x + Math.cos(tank.angle) * barrelLen;
+        const my = tank.y + Math.sin(tank.angle) * barrelLen;
         for (let i = 0; i < 3; i++) {
-          const sp = 18 + Math.random() * 35;
-          const a = tank.angle + (Math.random() - 0.5) * 0.7;
-          particles.push({
-            kind: 'smoke', x: sx, y: sy,
-            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-            r: 2.2 + Math.random() * 1.5, life: 0.22, maxLife: 0.22, color: '#9ca3af',
-          });
+          const sp = 18 + Math.random() * 35, a = tank.angle + (Math.random() - 0.5) * 0.7;
+          particles.push({ kind: 'smoke', x: mx, y: my, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2.2 + Math.random() * 1.5, life: 0.22, maxLife: 0.22, color: '#9ca3af' });
         }
         playShoot();
       }
 
-      function destroyTank(victim, bullet) {
+      function damageWallSegment(seg, dmg = 1) {
+        if (!seg || !seg.destructible) return;
+        seg.hp -= dmg;
+        const mx = (seg.x1 + seg.x2) * 0.5, my = (seg.y1 + seg.y2) * 0.5;
+        if (seg.hp <= 0) {
+          if (seg.horiz) hWalls[seg.r][seg.c] = 0;
+          else vWalls[seg.r][seg.c] = 0;
+          rebuildWallSegments();
+          playWallBreak();
+          screenShake = Math.max(screenShake, 3.2);
+          for (let i = 0; i < 12; i++) {
+            const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 90;
+            particles.push({ kind: 'shard', x: mx, y: my, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2.5 + Math.random() * 2.5, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 10, life: 0.45, maxLife: 0.45, color: THEMES[themeKey].crackedWall });
+          }
+          addFloatText(mx, my - 8, '💥 Vỡ tường!', THEMES[themeKey].crackedWall);
+        } else {
+          mazeCacheDirty = true;
+        }
+      }
+
+      function hitTankWithAttack(victim, killerId, killerName, bounces = 0, weaponType = 'bullet') {
         if (!victim.alive) return;
+        // Shield absorption!
+        if (victim.shield && weaponType !== 'zone') {
+          victim.shield = false;
+          playShieldBreak();
+          screenShake = Math.max(screenShake, 3.5);
+          particles.push({ kind: 'ring', x: victim.x, y: victim.y, r: TANK_R, maxR: 34, life: 0.35, maxLife: 0.35, color: '#06b6d4' });
+          addFloatText(victim.x, victim.y - 22, '🛡️ Vỡ giáp!', '#06b6d4');
+          return;
+        }
+
         victim.alive = false;
-        screenShake = Math.max(screenShake, 5.5);
+        screenShake = Math.max(screenShake, 6.2);
+        impactFlash = 0.22;
         playExplosion();
 
+        // Trigger dramatic Slow-Mo on 2+ bounce bank shots, laser kills, or the FINAL kill!
+        const remaining = tanks.filter(t => t.alive).length;
+        if (slowMoEnabled && (bounces >= 2 || remaining <= 1 || weaponType === 'laser')) {
+          slowMoTimer = remaining <= 1 ? 0.65 : 0.45;
+        }
+
         scorchMarks.push({ x: victim.x, y: victim.y, r: 15 });
-
-        particles.push({
-          kind: 'ring', x: victim.x, y: victim.y,
-          r: 5, maxR: 32, life: 0.4, maxLife: 0.4, color: victim.color,
-        });
-
-        for (let i = 0; i < 16; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const sp = 45 + Math.random() * 120;
+        particles.push({ kind: 'ring', x: victim.x, y: victim.y, r: 5, maxR: 36, life: 0.45, maxLife: 0.45, color: victim.color });
+        for (let i = 0; i < 18; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 48 + Math.random() * 130;
           particles.push({
-            kind: 'shard', x: victim.x, y: victim.y,
-            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-            r: 2.4 + Math.random() * 2.8, rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 10, life: 0.5 + Math.random() * 0.3, maxLife: 0.8,
-            color: i % 3 === 0 ? '#374151' : victim.color,
+            kind: 'shard', x: victim.x, y: victim.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            r: 2.4 + Math.random() * 2.8, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 11,
+            life: 0.5 + Math.random() * 0.35, maxLife: 0.85, color: i % 3 === 0 ? '#374151' : victim.color,
           });
         }
 
-        const selfKill = bullet.ownerId === victim.id;
-        if (!selfKill && scores[bullet.ownerId]) {
-          scores[bullet.ownerId].roundKills++;
-          scores[bullet.ownerId].totalKills++;
-          scores[bullet.ownerId].points += 0.5;
+        const selfKill = killerId === victim.id;
+        if (!selfKill && killerId && scores[killerId]) {
+          scores[killerId].roundKills++;
+          scores[killerId].totalKills++;
+          scores[killerId].points += 0.5;
         }
+        if (bounces > bestBounceRecord) bestBounceRecord = bounces;
 
-        const bounceNote = bullet.bounces === 0 ? '' : `, đạn nảy ${bullet.bounces} lần`;
-        const text = selfKill
-          ? `${victim.name} tự trúng đạn nảy của mình${bounceNote}`
-          : `${bullet.ownerName.toLowerCase()} hạ gục ${victim.name}${bounceNote}`;
+        // Floating combat callout!
+        if (weaponType === 'zone') addFloatText(victim.x, victim.y - 18, '🔴 Cháy bo!', '#ef4444');
+        else if (weaponType === 'laser') addFloatText(victim.x, victim.y - 18, '⚡ LASER KILL!', '#ef4444');
+        else if (weaponType === 'mine') addFloatText(victim.x, victim.y - 18, '💣 DÍNH MÌN!', '#10b981');
+        else if (bounces >= 2) addFloatText(victim.x, victim.y - 18, `🔥 NẢY ${bounces} BĂNG!`, '#f59e0b');
+        else if (remaining <= 1) addFloatText(victim.x, victim.y - 18, '🏆 KẾT LIỄU!', '#eab308');
 
-        roundEvents.push({ time: matchTime, text, bounces: bullet.bounces, selfKill });
+        let text = '';
+        if (weaponType === 'zone') text = `${victim.name} bị loại ngoài vòng bo`;
+        else if (selfKill) text = `${victim.name} tự dính đạn của mình${bounces ? `, nảy ${bounces} lần` : ''}`;
+        else if (weaponType === 'laser') text = `${killerName.toLowerCase()} cắt đôi ${victim.name} bằng Laser${bounces ? ` (nảy ${bounces} băng)` : ''}`;
+        else if (weaponType === 'mine') text = `${killerName.toLowerCase()} gài mìn hạ ${victim.name}`;
+        else text = `${killerName.toLowerCase()} hạ gục ${victim.name}${bounces ? `, đạn nảy ${bounces} lần` : ''}`;
+
+        roundEvents.push({ time: matchTime, text, bounces, selfKill });
         updateAllUI();
       }
 
       // ============================================================
-      // GRANDMASTER EXTREME-IQ AI ENGINE
+      // GRANDMASTER EXTREME-IQ AI ENGINE (Optimized with BFS caching!)
       // ============================================================
-
-      // 1) Evaluate combined danger of ALL live bullets (multi-bounce!) at (x, y) at time offset `tAt`
       function evalBulletDangerAt(x, y, tAt, tank) {
-        let totalDanger = 0;
-        let urgent = false;
-        let minClearance = Infinity;
-        let earliestTTCA = Infinity;
-
+        let totalDanger = 0, urgent = false;
         const horizon = extremeIQ ? (tank.dodgeHorizon || 2.6) : 1.55;
         const safeR = TANK_R + (extremeIQ ? (tank.dodgeMargin || 30) : 20);
         const hitR = TANK_R + BULLET_R + 2;
 
+        // Avoid armed mines too!
+        for (let m = 0; m < mines.length; m++) {
+          const mn = mines[m];
+          if (mn.armTimer > 0.35 && mn.ownerId === tank.id) continue;
+          const dm = Math.hypot(x - mn.x, y - mn.y);
+          if (dm < 46) {
+            totalDanger += (46 - dm) * 0.45;
+            if (dm < 26) urgent = true;
+          }
+        }
+
+        // Avoid sudden-death zone border!
+        if (zoneMargin > 0) {
+          const zMinX = PAD + zoneMargin + TANK_R + 8;
+          const zMaxX = WORLD_W - PAD - zoneMargin - TANK_R - 8;
+          const zMinY = PAD + zoneMargin + TANK_R + 8;
+          const zMaxY = WORLD_H - PAD - zoneMargin - TANK_R - 8;
+          if (x < zMinX || x > zMaxX || y < zMinY || y > zMaxY) {
+            totalDanger += 16;
+            urgent = true;
+          }
+        }
+
         for (let i = 0; i < bullets.length; i++) {
           const b = bullets[i];
           if (b.ownerId === tank.id && b.age + tAt < SELF_HIT_GRACE && b.bounces === 0) continue;
-
           const segs = b.predPath;
           for (let s = 0; s < segs.length; s++) {
             const seg = segs[s];
             if (seg.t1 > horizon) break;
-            // Time window where bullet is near `tAt` (or sweeps across (x, y) while tank is there)
             if (seg.t2 < Math.max(0, tAt - 0.14)) continue;
 
-            // Spatial closest point along segment
             const segLen = (seg.t2 - seg.t1) * seg.spd;
             const fx = x - seg.x1, fy = y - seg.y1;
             let proj = fx * seg.dx + fy * seg.dy;
-            if (proj < 0) proj = 0;
-            else if (proj > segLen) proj = segLen;
+            if (proj < 0) proj = 0; else if (proj > segLen) proj = segLen;
 
-            const cx = seg.x1 + seg.dx * proj;
-            const cy = seg.y1 + seg.dy * proj;
+            const cx = seg.x1 + seg.dx * proj, cy = seg.y1 + seg.dy * proj;
             const dist = Math.hypot(x - cx, y - cy);
             const tHit = seg.t1 + proj / seg.spd;
 
             if (dist < safeR && tHit <= horizon) {
-              // How close in TIME is the bullet's arrival to our test time `tAt`?
               const timeGap = Math.abs(tHit - tAt);
-              // Bullet is dangerous both if arriving right around `tAt` OR heading toward our current spot soon
               const timeFocus = Math.exp(-timeGap * 1.45);
               const urgency = 1 / (0.22 + Math.max(0, tHit));
               const overlap = (safeR - dist) / safeR;
-
               let penalty = overlap * overlap * urgency * (0.45 + 1.35 * timeFocus) * 18;
-              // Massive spike if actual collision!
-              if (dist < hitR && timeGap < 0.24) {
-                penalty += 220 * urgency;
-                urgent = true;
-              } else if (dist < hitR + 10 && tHit < 1.55) {
-                urgent = true;
-              }
+              if (dist < hitR && timeGap < 0.24) { penalty += 220 * urgency; urgent = true; }
+              else if (dist < hitR + 10 && tHit < 1.55) urgent = true;
               totalDanger += penalty;
-              if (dist < minClearance) minClearance = dist;
-              if (tHit < earliestTTCA) earliestTTCA = tHit;
             }
           }
         }
-        return { danger: totalDanger, urgent, minClearance, earliestTTCA };
+        return { danger: totalDanger, urgent };
       }
 
-      // 2) Anticipatory Threat Check: Is an enemy staring straight down our barrel with clear LOS?
       function evalEnemyAimThreat(x, y, tank, enemies) {
         if (!extremeIQ) return 0;
         let threat = 0;
         for (let i = 0; i < enemies.length; i++) {
           const e = enemies[i];
-          const dx = x - e.x, dy = y - e.y;
-          const dist = Math.hypot(dx, dy);
+          const dx = x - e.x, dy = y - e.y, dist = Math.hypot(dx, dy);
           if (dist > 440 || dist < 10) continue;
-          const angleToMe = Math.atan2(dy, dx);
-          const aimErr = Math.abs(normalizeAngle(angleToMe - e.angle));
+          const aimErr = Math.abs(normalizeAngle(Math.atan2(dy, dx) - e.angle));
           if (aimErr < 0.28 && hasLineOfSight(e.x, e.y, x, y)) {
-            const closeness = 1 - dist / 460;
-            const aimFocus = 1 - aimErr / 0.28;
             const ready = e.cooldown < 0.35 ? 1.5 : 0.7;
-            threat += closeness * aimFocus * ready * (tank.preDodgeSens || 0.9) * 5.5;
+            threat += (1 - dist / 460) * (1 - aimErr / 0.28) * ready * (tank.preDodgeSens || 0.9) * 5.5;
           }
         }
         return threat;
       }
 
-      // 3) Grandmaster 15-Trajectory Multi-Step Rollout Dodger (0.64s horizon!)
+      const DODGE_MANEUVERS = [
+        { t1:  0, r1:  0,   t2:  0, r2:  0   },
+        { t1:  1, r1:  0,   t2:  1, r2:  0   },
+        { t1: -1, r1:  0,   t2: -1, r2:  0   },
+        { t1:  1, r1:  1,   t2:  1, r2:  0.6 },
+        { t1:  1, r1: -1,   t2:  1, r2: -0.6 },
+        { t1: -1, r1:  1,   t2: -1, r2:  0.6 },
+        { t1: -1, r1: -1,   t2: -1, r2: -0.6 },
+        { t1:  0.3, r1:  1, t2:  1, r2:  0.3 },
+        { t1:  0.3, r1: -1, t2:  1, r2: -0.3 },
+        { t1: -0.3, r1:  1, t2: -1, r2:  0.3 },
+        { t1: -0.3, r1: -1, t2: -1, r2: -0.3 },
+        { t1:  1, r1:  0.5, t2:  1, r2: -0.5 },
+        { t1:  1, r1: -0.5, t2:  1, r2:  0.5 },
+        { t1: -1, r1:  0.5, t2: -1, r2: -0.5 },
+        { t1: -1, r1: -0.5, t2: -1, r2:  0.5 },
+      ];
+
       function pickGrandmasterDodge(tank, enemies, includeAimThreat = false) {
-        // 15 maneuvers: hold, straight, reverse, smooth curves, and sharp reverse-pivots + 2-phase S-curves!
-        const maneuvers = [
-          { t1:  0, r1:  0,    t2:  0, r2:  0    },
-          { t1:  1, r1:  0,    t2:  1, r2:  0    },
-          { t1: -1, r1:  0,    t2: -1, r2:  0    },
-          { t1:  1, r1:  1,    t2:  1, r2:  0.6  },
-          { t1:  1, r1: -1,    t2:  1, r2: -0.6  },
-          { t1: -1, r1:  1,    t2: -1, r2:  0.6  },
-          { t1: -1, r1: -1,    t2: -1, r2: -0.6  },
-          { t1:  0.3, r1:  1,  t2:  1, r2:  0.3  },
-          { t1:  0.3, r1: -1,  t2:  1, r2: -0.3  },
-          { t1: -0.3, r1:  1,  t2: -1, r2:  0.3  },
-          { t1: -0.3, r1: -1,  t2: -1, r2: -0.3  },
-          { t1:  1, r1:  0.5,  t2:  1, r2: -0.5  },
-          { t1:  1, r1: -0.5,  t2:  1, r2:  0.5  },
-          { t1: -1, r1:  0.5,  t2: -1, r2: -0.5  },
-          { t1: -1, r1: -0.5,  t2: -1, r2:  0.5  },
-        ];
-
         const steps = extremeIQ ? 8 : 4;
-        const subDt = 0.08; // 8 * 0.08 = 0.64s full lookahead!
+        const subDt = 0.08;
+        const spdBoost = tank.turboTimer > 0 ? 1.35 : 1.0;
 
-        let best = maneuvers[0];
-        let bestCost = Infinity;
-        let bestPath = [{ x: tank.x, y: tank.y }];
+        let best = DODGE_MANEUVERS[0], bestCost = Infinity, bestPath = [{ x: tank.x, y: tank.y }];
 
-        for (let m = 0; m < maneuvers.length; m++) {
-          const mv = maneuvers[m];
+        for (let m = 0; m < DODGE_MANEUVERS.length; m++) {
+          const mv = DODGE_MANEUVERS[m];
           let sx = tank.x, sy = tank.y, sa = tank.angle;
-          let sumDanger = 0;
-          let peakDanger = 0;
-          let wallScrapes = 0;
-          const path = [{ x: sx, y: sy }];
+          let sumDanger = 0, peakDanger = 0, wallScrapes = 0;
+          const path = showBrain ? [{ x: sx, y: sy }] : null;
 
           for (let k = 1; k <= steps; k++) {
             const thr = k <= 4 ? mv.t1 : mv.t2;
             const rot = k <= 4 ? mv.r1 : mv.r2;
-            sa = normalizeAngle(sa + rot * TANK_TURN_SPEED * subDt);
-            const spd = thr >= 0 ? TANK_SPEED : TANK_REV_SPEED;
+            sa = normalizeAngle(sa + rot * TANK_TURN_SPEED * spdBoost * subDt);
+            const spd = (thr >= 0 ? TANK_SPEED : TANK_REV_SPEED) * spdBoost;
             sx += Math.cos(sa) * thr * spd * subDt;
             sy += Math.sin(sa) * thr * spd * subDt;
 
-            // Wall resolution
             const minD = TANK_R + WALL_HALF;
             for (let w = 0; w < wallSegments.length; w++) {
               const cp = closestPointOnSeg(sx, sy, wallSegments[w]);
               if (cp.distSq < minD * minD) {
                 const dist = Math.sqrt(cp.distSq);
-                if (dist > 1e-4) {
-                  sx += (cp.dx / dist) * (minD - dist);
-                  sy += (cp.dy / dist) * (minD - dist);
-                }
-                wallScrapes += 1;
+                if (dist > 1e-4) { sx += (cp.dx / dist) * (minD - dist); sy += (cp.dy / dist) * (minD - dist); }
+                wallScrapes++;
               }
             }
             sx = Math.max(PAD + minD, Math.min(WORLD_W - PAD - minD, sx));
             sy = Math.max(PAD + minD, Math.min(WORLD_H - PAD - minD, sy));
-            path.push({ x: sx, y: sy });
+            if (path) path.push({ x: sx, y: sy });
 
             const dEval = evalBulletDangerAt(sx, sy, k * subDt, tank);
             sumDanger += dEval.danger;
             if (dEval.danger > peakDanger) peakDanger = dEval.danger;
           }
 
-          // Check endpoint escape quality: avoid cornering ourselves into a 1-exit dead-end under fire!
           const endCell = worldToCell(sx, sy);
-          const exits = countCellExits(endCell.r, endCell.c);
-          const deadEndPenalty = exits <= 1 ? 2.2 : 0;
-
-          // Bonus for breaking enemy LOS (ducking behind a wall corner!)
-          let aimPen = 0;
-          if (includeAimThreat || extremeIQ) {
-            aimPen = evalEnemyAimThreat(sx, sy, tank, enemies) * 1.4;
-          }
-
-          // Calmness tie-breaker (don't jitter needlessly when completely safe)
+          const deadEndPenalty = countCellExits(endCell.r, endCell.c) <= 1 ? 2.2 : 0;
+          const aimPen = (includeAimThreat || extremeIQ) ? evalEnemyAimThreat(sx, sy, tank, enemies) * 1.4 : 0;
           const effort = (mv.t1 !== 0 ? 0.14 : 0) + (mv.r1 !== 0 ? 0.08 : 0);
           const cost = peakDanger * 2.4 + sumDanger * 0.55 + wallScrapes * 1.2 + deadEndPenalty + aimPen + effort;
 
-          if (cost < bestCost) {
-            bestCost = cost;
-            best = mv;
-            bestPath = path;
-          }
+          if (cost < bestCost) { bestCost = cost; best = mv; if (path) bestPath = path; }
         }
-
-        tank.aiDodgePath = bestPath;
+        tank.aiDodgePath = showBrain ? bestPath : null;
         return { throttle: best.t1, turn: best.r1 };
       }
 
-      // 4) Iterative Velocity-Lead Target Predictor (wall-safe!)
       function predictTargetPos(shooter, enemy, estDist, leadFactor) {
         let px = enemy.x, py = enemy.y;
-        const speedSq = enemy.vx * enemy.vx + enemy.vy * enemy.vy;
-        if (speedSq < 16) return { x: px, y: py };
-
-        // 2 iterations of time-of-flight convergence
+        if (enemy.vx * enemy.vx + enemy.vy * enemy.vy < 16) return { x: px, y: py };
         let t = Math.min(1.8, estDist / BULLET_SPEED);
         for (let iter = 0; iter < 2; iter++) {
-          const candX = enemy.x + enemy.vx * t * leadFactor * 0.78;
-          const candY = enemy.y + enemy.vy * t * leadFactor * 0.78;
-          const clamped = clampPointOutsideWalls(candX, candY, TANK_R + WALL_HALF + 1);
-          px = clamped.x;
-          py = clamped.y;
+          const clamped = clampPointOutsideWalls(enemy.x + enemy.vx * t * leadFactor * 0.78, enemy.y + enemy.vy * t * leadFactor * 0.78, TANK_R + WALL_HALF + 1);
+          px = clamped.x; py = clamped.y;
           t = Math.min(1.8, Math.hypot(px - shooter.x, py - shooter.y) / BULLET_SPEED);
         }
         return { x: px, y: py };
       }
 
-      // 5) Grandmaster Analytical Shot Solver: Direct + 1-Bounce + 2-Bounce + 3-Bounce + Pincer Trap!
       function solveBestShot(tank, enemies) {
-        let bestPlan = null;
-        let bestScore = -Infinity;
-
+        let bestPlan = null, bestScore = -Infinity;
         const maxB = extremeIQ ? (tank.maxPlanBounces ?? 2) : Math.min(2, tank.maxPlanBounces ?? 1);
-        const leadF = tank.leadFactor ?? 0.9;
-
-        // Is any enemy currently dodging our existing bullet? If so, compute their likely dodge point for a PINCER TRAP!
+        const leadF = (tank.weapon && tank.weapon.type === 'laser') ? 0.1 : (tank.leadFactor ?? 0.9);
         const myActiveBullets = bullets.filter(b => b.ownerId === tank.id);
 
         for (const e of enemies) {
@@ -1244,11 +1532,9 @@
           const eCell = worldToCell(e.x, e.y);
           const enemyCornered = countCellExits(eCell.r, eCell.c) <= 1 ? 18 : 0;
 
-          // PINCER TRAP POINT (when we already have 1 bullet threatening `e`, aim slightly ahead of their escape vector!)
           let pincerPos = null;
           if (extremeIQ && myActiveBullets.length === 1 && tank.maxBullets >= 2 && distNow < 420) {
-            const b = myActiveBullets[0];
-            const bSpd = Math.hypot(b.vx, b.vy);
+            const b = myActiveBullets[0], bSpd = Math.hypot(b.vx, b.vy);
             if (bSpd > 1) {
               const px = -b.vy / bSpd, py = b.vx / bSpd;
               const side = ((e.x - b.x) * px + (e.y - b.y) * py) >= 0 ? 1 : -1;
@@ -1261,35 +1547,28 @@
             : [{ pos: targetPos, bonus: enemyCornered, isPincer: false }];
 
           for (const tgt of targetsToTry) {
-            // A) DIRECT SHOT (0 bounces)
             const directA = Math.atan2(tgt.pos.y - tank.y, tgt.pos.x - tank.x);
             const p0 = traceShotPlan(tank, directA, tgt.pos, TANK_R + 0.5, 0);
             if (p0.ok) {
-              const turnCost = Math.abs(normalizeAngle(directA - tank.angle));
-              const sc = 112 + tgt.bonus - p0.dist * 0.13 - turnCost * 12;
+              const sc = 112 + tgt.bonus - p0.dist * 0.13 - Math.abs(normalizeAngle(directA - tank.angle)) * 12;
               if (sc > bestScore) { bestScore = sc; bestPlan = { ...p0, targetId: e.id, isPincer: tgt.isPincer }; }
             }
 
-            // B) ANALYTICAL 1-BOUNCE BANK SHOT
             if (maxB >= 1 && !tgt.isPincer) {
               for (let i = 0; i < wallSegments.length; i++) {
-                const w = wallSegments[i];
-                const ref = reflectPointAcrossWall(tgt.pos.x, tgt.pos.y, w);
+                const ref = reflectPointAcrossWall(tgt.pos.x, tgt.pos.y, wallSegments[i]);
                 const a1 = Math.atan2(ref.y - tank.y, ref.x - tank.x);
                 const p1 = traceShotPlan(tank, a1, tgt.pos, TANK_R, 1);
                 if (p1.ok && p1.bounces === 1) {
-                  const turnCost = Math.abs(normalizeAngle(a1 - tank.angle));
                   const styleBonus = tank.style === 'ricochet' ? 24 : (tank.style === 'tactician' ? 12 : 4);
-                  const sc = 92 + tgt.bonus + styleBonus - p1.dist * 0.1 - turnCost * 9;
+                  const sc = 92 + tgt.bonus + styleBonus - p1.dist * 0.1 - Math.abs(normalizeAngle(a1 - tank.angle)) * 9;
                   if (sc > bestScore) { bestScore = sc; bestPlan = { ...p1, targetId: e.id, isPincer: false }; }
                 }
               }
             }
 
-            // C) ANALYTICAL 2-BOUNCE BANK SHOT (Sorted nearest walls + micro-refinement)
             if (maxB >= 2 && !tgt.isPincer && (!bestPlan || tank.style === 'ricochet' || bestPlan.dist > 280)) {
-              const midX = (tank.x + tgt.pos.x) * 0.5;
-              const midY = (tank.y + tgt.pos.y) * 0.5;
+              const midX = (tank.x + tgt.pos.x) * 0.5, midY = (tank.y + tgt.pos.y) * 0.5;
               const nearWalls = wallSegments
                 .map(w => ({ w, d2: closestPointOnSeg(midX, midY, w).distSq }))
                 .filter(item => item.d2 < 390 * 390)
@@ -1298,21 +1577,18 @@
                 .map(item => item.w);
 
               for (let i = 0; i < nearWalls.length; i++) {
-                const w1 = nearWalls[i];
                 for (let j = 0; j < nearWalls.length; j++) {
                   if (i === j) continue;
-                  const w2 = nearWalls[j];
-                  const r2 = reflectPointAcrossWall(tgt.pos.x, tgt.pos.y, w2);
-                  const r1 = reflectPointAcrossWall(r2.x, r2.y, w1);
+                  const r2 = reflectPointAcrossWall(tgt.pos.x, tgt.pos.y, nearWalls[j]);
+                  const r1 = reflectPointAcrossWall(r2.x, r2.y, nearWalls[i]);
                   const baseA = Math.atan2(r1.y - tank.y, r1.x - tank.x);
                   const offsets = [0, -0.012, 0.012];
                   for (let o = 0; o < offsets.length; o++) {
                     const a2 = baseA + offsets[o];
                     const p2 = traceShotPlan(tank, a2, tgt.pos, TANK_R - 0.5, 2);
                     if (p2.ok && p2.bounces === 2 && p2.dist < 820) {
-                      const turnCost = Math.abs(normalizeAngle(a2 - tank.angle));
                       const styleBonus = tank.style === 'ricochet' ? 30 : 8;
-                      const sc = 78 + tgt.bonus + styleBonus - p2.dist * 0.08 - turnCost * 7;
+                      const sc = 78 + tgt.bonus + styleBonus - p2.dist * 0.08 - Math.abs(normalizeAngle(a2 - tank.angle)) * 7;
                       if (sc > bestScore) { bestScore = sc; bestPlan = { ...p2, targetId: e.id, isPincer: false }; }
                       break;
                     }
@@ -1320,7 +1596,6 @@
                 }
               }
 
-              // D) ANALYTICAL 3-BOUNCE GRANDMASTER SHOT (Gemini / Claude when no 0/1/2-bounce shot exists!)
               if (extremeIQ && maxB >= 3 && !bestPlan && nearWalls.length >= 3) {
                 const lim3 = Math.min(nearWalls.length, 7);
                 for (let i = 0; i < lim3; i++) {
@@ -1344,14 +1619,33 @@
             }
           }
         }
-
         return bestPlan;
       }
 
-      // 6) Personality-Driven Strategic Positioning (with Endgame Escalation!)
       function pickStrategicGoalCell(tank, enemies, aliveCount) {
         const myCell = worldToCell(tank.x, tank.y);
-        const bfs = bfsDistancesFrom(myCell.r, myCell.c);
+        const bfs = getTankBFS(tank, myCell.r, myCell.c);
+
+        // If Sudden Death zone is active and tank is near edge, rush toward safe center!
+        if (zoneMargin > 12) {
+          const safeMinX = PAD + zoneMargin + CELL * 0.6;
+          const safeMaxX = WORLD_W - PAD - zoneMargin - CELL * 0.6;
+          const safeMinY = PAD + zoneMargin + CELL * 0.6;
+          const safeMaxY = WORLD_H - PAD - zoneMargin - CELL * 0.6;
+          if (tank.x < safeMinX || tank.x > safeMaxX || tank.y < safeMinY || tank.y > safeMaxY) {
+            return { cell: { r: Math.floor(ROWS / 2), c: Math.floor(COLS / 2) }, bfs, holdStillIfHere: false, label: 'Chạy vòng bo!' };
+          }
+        }
+
+        // Grab nearby power-up if safe and close!
+        if (powerups.length > 0 && !tank.weapon) {
+          for (const pu of powerups) {
+            const pc = worldToCell(pu.x, pu.y);
+            if (bfs.dist[pc.r][pc.c] <= 2) {
+              return { cell: pc, bfs, holdStillIfHere: false, label: `Nhặt ${pu.label}` };
+            }
+          }
+        }
 
         const enemiesWithDist = enemies.map(e => {
           const ec = worldToCell(e.x, e.y);
@@ -1359,9 +1653,8 @@
         }).sort((a, b) => a.graphDist - b.graphDist);
 
         const nearest = enemiesWithDist[0];
-        const endgameClimax = (aliveCount === 2 && matchTime > 60);
+        const endgameClimax = (aliveCount === 2 && matchTime > 58);
 
-        // GPT GHOST SURVIVOR: Patient deep-cover stealth early on!
         if (tank.style === 'survivor' && aliveCount >= 4 && matchTime < 34 && nearest.graphDist >= 3) {
           let bestCell = myCell, bestSafety = -Infinity;
           for (let r = 0; r < ROWS; r++) {
@@ -1374,27 +1667,17 @@
                 if (d < minEnemyD) minEnemyD = d;
                 if (hasLineOfSight(pos.x, pos.y, e.x, e.y)) losCount++;
               }
-              const stayBonus = (r === myCell.r && c === myCell.c) ? 40 : 0;
-              const edgeBonus = (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) ? 20 : 0;
-              const exits = countCellExits(r, c);
-              const safety = minEnemyD * 0.45 - losCount * 220 + edgeBonus + (exits === 2 ? 16 : 0) + stayBonus;
+              const safety = minEnemyD * 0.45 - losCount * 220 + ((r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) ? 20 : 0) + (countCellExits(r, c) === 2 ? 16 : 0) + ((r === myCell.r && c === myCell.c) ? 40 : 0);
               if (safety > bestSafety) { bestSafety = safety; bestCell = { r, c }; }
             }
           }
           return { cell: bestCell, bfs, holdStillIfHere: true, label: 'Ẩn mình quan sát' };
         }
 
-        // ENDGAME CLIMAX OR HUNTER (DeepSeek / Late-game GPT):
         if (endgameClimax || tank.style === 'hunter' || (tank.style === 'survivor' && aliveCount <= 3)) {
-          return {
-            cell: nearest.cell,
-            bfs,
-            holdStillIfHere: false,
-            label: endgameClimax ? 'Chung kết ép góc!' : (tank.style === 'survivor' ? 'Tỉnh giấc săn mồi!' : 'Ép góc săn mồi'),
-          };
+          return { cell: nearest.cell, bfs, holdStillIfHere: false, label: endgameClimax ? 'Chung kết ép góc!' : (tank.style === 'survivor' ? 'Tỉnh giấc săn mồi!' : 'Ép góc săn mồi') };
         }
 
-        // GEMINI RICOCHET GOD: Stays safely behind cover walls at optimal 1–3 bounce range!
         if (tank.style === 'ricochet') {
           let bestCell = nearest.cell, bestVal = -Infinity;
           for (let r = 0; r < ROWS; r++) {
@@ -1403,15 +1686,13 @@
               const pos = cellCenter(r, c);
               const d = Math.hypot(nearest.enemy.x - pos.x, nearest.enemy.y - pos.y);
               const behindCover = !hasLineOfSight(pos.x, pos.y, nearest.enemy.x, nearest.enemy.y) ? 55 : -35;
-              const exits = countCellExits(r, c) * 14;
-              const val = behindCover - Math.abs(d - 235) * 0.28 + exits - bfs.dist[r][c] * 7;
+              const val = behindCover - Math.abs(d - 235) * 0.28 + countCellExits(r, c) * 14 - bfs.dist[r][c] * 7;
               if (val > bestVal) { bestVal = val; bestCell = { r, c }; }
             }
           }
           return { cell: bestCell, bfs, holdStillIfHere: false, label: 'Lấy góc nảy sau tường' };
         }
 
-        // CLAUDE TACTICIAN: High-exit central intersections with strong escape options
         if (tank.style === 'tactician') {
           let bestCell = nearest.cell, bestVal = -Infinity;
           for (let r = 0; r < ROWS; r++) {
@@ -1420,24 +1701,16 @@
               const pos = cellCenter(r, c);
               const d = Math.hypot(nearest.enemy.x - pos.x, nearest.enemy.y - pos.y);
               const centerD = Math.hypot(r - (ROWS - 1) / 2, c - (COLS - 1) / 2);
-              const exits = countCellExits(r, c);
-              const val = exits * 22 - centerD * 14 - Math.abs(d - 220) * 0.25 - bfs.dist[r][c] * 6;
+              const val = countCellExits(r, c) * 22 - centerD * 14 - Math.abs(d - 220) * 0.25 - bfs.dist[r][c] * 6;
               if (val > bestVal) { bestVal = val; bestCell = { r, c }; }
             }
           }
           return { cell: bestCell, bfs, holdStillIfHere: false, label: 'Kiểm soát trung tâm' };
         }
 
-        // DOUBAO / QWEN: Active flanking & intersection interception
-        return {
-          cell: nearest.cell,
-          bfs,
-          holdStillIfHere: false,
-          label: tank.style === 'brawler' ? 'Bọc sườn tạo áp lực' : 'Phục kích ngã tư',
-        };
+        return { cell: nearest.cell, bfs, holdStillIfHere: false, label: tank.style === 'brawler' ? 'Bọc sườn tạo áp lực' : 'Phục kích ngã tư' };
       }
 
-      // 7) Main AI Decision Pipeline
       function computeAI(tank, dt) {
         const enemies = tanks.filter(t => t.alive && t.id !== tank.id);
         if (enemies.length === 0) {
@@ -1451,7 +1724,13 @@
         if (tank.aiRepositionTimer > 0) tank.aiRepositionTimer = Math.max(0, tank.aiRepositionTimer - dt);
         if (tank.aiPeekRetreatTimer > 0) tank.aiPeekRetreatTimer = Math.max(0, tank.aiPeekRetreatTimer - dt);
 
-        // PHASE 1: SUPREME SURVIVAL — Bullet Forecaster + Enemy Barrel Pre-Dodge!
+        // Drop mine smartly in doorway when an enemy is nearby!
+        if (tank.weapon && tank.weapon.type === 'mine' && tank.cooldown <= 0) {
+          const ne = Math.min(...enemies.map(e => Math.hypot(e.x - tank.x, e.y - tank.y)));
+          if (ne < 210) return { throttle: 1, turn: 0, fire: true };
+        }
+
+        // PHASE 1: SUPREME SURVIVAL
         const curBulletDanger = evalBulletDangerAt(tank.x, tank.y, 0, tank);
         const curAimThreat = evalEnemyAimThreat(tank.x, tank.y, tank, enemies);
 
@@ -1460,8 +1739,6 @@
           const dodge = pickGrandmasterDodge(tank, enemies, false);
           tank.aiStateLabel = extremeIQ ? 'Né đạn siêu việt!' : 'Né đạn!';
           tank.aiAimHoldTime = 0;
-
-          // Only take an opportunistic shot if ALREADY dead-on target and not risking survival
           let oppFire = false;
           if (!curBulletDanger.urgent && tank.aiShotPlan && tank.aiShotPlan.ok && tank.cooldown <= 0) {
             if (Math.abs(normalizeAngle(tank.aiShotPlan.angle - tank.angle)) < 0.045) oppFire = true;
@@ -1469,7 +1746,6 @@
           return { throttle: dodge.throttle, turn: dodge.turn, fire: oppFire };
         }
 
-        // Anticipatory Pre-Dodge: Enemy barrel is locked onto us in open sight & we can't out-draw them -> duck behind cover!
         if (extremeIQ && curAimThreat > 2.4 && tank.cooldown > 0.12) {
           const dodge = pickGrandmasterDodge(tank, enemies, true);
           tank.aiStateLabel = 'Tránh tia ngắm địch';
@@ -1477,18 +1753,16 @@
         }
         tank.aiDodgePath = null;
 
-        // Peek-a-boo micro-retreat right after firing a shot!
         if (tank.aiPeekRetreatTimer > 0 && curAimThreat > 0.8) {
           const dodge = pickGrandmasterDodge(tank, enemies, true);
           tank.aiStateLabel = 'Thò thụt né phản công';
           return { throttle: dodge.throttle, turn: dodge.turn, fire: false };
         }
 
-        // PHASE 2: PERIODIC HIGH-IQ STRATEGY & SHOT SOLVER
+        // PHASE 2: PERIODIC STRATEGY & SHOT SOLVER
         tank.aiPlanTimer -= dt;
         if (tank.aiPlanTimer <= 0) {
           tank.aiPlanTimer = extremeIQ ? (0.10 + Math.random() * 0.04) : (0.14 + Math.random() * 0.05);
-
           const strat = pickStrategicGoalCell(tank, enemies, aliveCount);
           tank.aiGoalInfo = strat;
 
@@ -1497,13 +1771,12 @@
 
           if (holdFireEarly || tank.aiRepositionTimer > 0) {
             tank.aiShotPlan = null;
-          } else if (activeBulletsOf(tank.id) < tank.maxBullets) {
+          } else if (activeBulletsOf(tank.id) < tank.maxBullets || (tank.weapon && tank.weapon.type !== 'mine')) {
             tank.aiShotPlan = solveBestShot(tank, enemies);
           } else {
             tank.aiShotPlan = null;
           }
 
-          // Anti-stuck & anti-freeze guard
           const moved = Math.hypot(tank.x - tank.lastCheckX, tank.y - tank.lastCheckY);
           if (tank.lastMoveT > 0.25 && moved < 2.5) tank.aiStuckTimer += 0.12;
           else tank.aiStuckTimer = 0;
@@ -1525,12 +1798,9 @@
                 tank.aiPatrolCell = neighbors[Math.random() < 0.72 ? 0 : Math.floor(Math.random() * neighbors.length)];
               }
             }
-          } else if (moved >= 3.5) {
-            tank.aiNoActionTime = 0;
-          }
+          } else if (moved >= 3.5) tank.aiNoActionTime = 0;
 
-          tank.lastCheckX = tank.x;
-          tank.lastCheckY = tank.y;
+          tank.lastCheckX = tank.x; tank.lastCheckY = tank.y;
         }
 
         // PHASE 3: EXECUTE SURGICAL AIM & SHOT
@@ -1539,53 +1809,37 @@
           const diff = normalizeAngle(plan.angle - tank.angle);
           const geomTol = Math.max(0.014, Math.min(tank.aimTolerance || 0.06, (TANK_R * 0.72) / Math.max(90, plan.dist)));
 
-          tank.aiStateLabel = plan.isPincer
-            ? 'Bẫy kẹp góc!'
-            : (plan.bounces === 0 ? 'Ngắm đón đầu' : `Tính góc nảy ${plan.bounces} băng`);
+          tank.aiStateLabel = (tank.weapon && tank.weapon.type === 'laser')
+            ? '⚡ Ngắm tia Laser!'
+            : (plan.isPincer ? 'Bẫy kẹp góc!' : (plan.bounces === 0 ? 'Ngắm đón đầu' : `Tính góc nảy ${plan.bounces} băng`));
 
           const turn = Math.abs(diff) > 0.003 ? Math.max(-1, Math.min(1, diff * 9.0)) : 0;
-          let fire = false;
-          let throttle = 0;
+          let fire = false, throttle = 0;
           tank.aiAimHoldTime += dt;
 
           if (Math.abs(diff) <= geomTol && tank.cooldown <= 0) {
             const target = enemies.find(e => e.id === plan.targetId) || enemies[0];
             const tPos = plan.isPincer
               ? plan.points[plan.points.length - 1]
-              : predictTargetPos(tank, target, Math.hypot(target.x - tank.x, target.y - tank.y), tank.leadFactor || 0.9);
+              : predictTargetPos(tank, target, Math.hypot(target.x - tank.x, target.y - tank.y), (tank.weapon && tank.weapon.type === 'laser') ? 0.1 : (tank.leadFactor || 0.9));
             const verify = traceShotPlan(tank, tank.angle, tPos, TANK_R + 3.0, plan.bounces);
             if (verify.ok) {
-              fire = true;
-              tank.aiShotPlan = null;
-              tank.aiAimHoldTime = 0;
-              tank.aiNoActionTime = 0;
+              fire = true; tank.aiShotPlan = null; tank.aiAimHoldTime = 0; tank.aiNoActionTime = 0;
             } else if (Math.abs(diff) <= 0.016) {
-              tank.aiShotPlan = null;
-              tank.aiAimHoldTime = 0;
-              tank.aiRepositionTimer = 0.6;
+              tank.aiShotPlan = null; tank.aiAimHoldTime = 0; tank.aiRepositionTimer = 0.6;
             }
           }
 
-          if (tank.aiAimHoldTime > 1.05) {
-            tank.aiShotPlan = null;
-            tank.aiAimHoldTime = 0;
-            tank.aiRepositionTimer = 0.7;
-          }
+          if (tank.aiAimHoldTime > 1.05) { tank.aiShotPlan = null; tank.aiAimHoldTime = 0; tank.aiRepositionTimer = 0.7; }
 
-          const nearest = enemies.reduce((a, b) =>
-            Math.hypot(a.x - tank.x, a.y - tank.y) < Math.hypot(b.x - tank.x, b.y - tank.y) ? a : b
-          );
+          const nearest = enemies.reduce((a, b) => Math.hypot(a.x - tank.x, a.y - tank.y) < Math.hypot(b.x - tank.x, b.y - tank.y) ? a : b);
           const dNear = Math.hypot(nearest.x - tank.x, nearest.y - tank.y);
           if (Math.abs(diff) < 0.32) {
             if (dNear < tank.preferredDist * 0.65) throttle = -0.5;
             else if (dNear > tank.preferredDist * 1.2 && tank.style !== 'survivor') throttle = 0.45;
           }
-
-          // Safety check: don't step into a bullet path while adjusting spacing!
-          if (throttle !== 0) {
-            const nx = tank.x + Math.cos(tank.angle) * throttle * 22;
-            const ny = tank.y + Math.sin(tank.angle) * throttle * 22;
-            if (evalBulletDangerAt(nx, ny, 0.25, tank).danger > 0.35) throttle = 0;
+          if (throttle !== 0 && evalBulletDangerAt(tank.x + Math.cos(tank.angle) * throttle * 22, tank.y + Math.sin(tank.angle) * throttle * 22, 0.25, tank).danger > 0.35) {
+            throttle = 0;
           }
 
           tank.lastMoveT = Math.abs(throttle) > 0.1 ? tank.lastMoveT + dt : 0;
@@ -1593,22 +1847,18 @@
         }
         tank.aiAimHoldTime = 0;
 
-        // PHASE 4: SMART NAVIGATION WITH LIVE BULLET-PATH AWARENESS
+        // PHASE 4: SMART NAVIGATION
         if (tank.aiGoalInfo) {
           const { cell, bfs, holdStillIfHere, label } = tank.aiGoalInfo;
           const myCell = worldToCell(tank.x, tank.y);
 
-          let activeCell = cell;
-          let activeLabel = label;
+          let activeCell = cell, activeLabel = label;
           if (tank.aiRepositionTimer > 0 && tank.aiPatrolCell) {
             activeCell = tank.aiPatrolCell;
             activeLabel = 'Đổi góc tấn công';
             if (myCell.r === activeCell.r && myCell.c === activeCell.c) {
               const pc = cellCenter(activeCell.r, activeCell.c);
-              if (Math.hypot(pc.x - tank.x, pc.y - tank.y) < 18) {
-                tank.aiRepositionTimer = 0;
-                tank.aiPatrolCell = null;
-              }
+              if (Math.hypot(pc.x - tank.x, pc.y - tank.y) < 18) { tank.aiRepositionTimer = 0; tank.aiPatrolCell = null; }
             }
           }
 
@@ -1616,58 +1866,37 @@
           if (holdStillIfHere && tank.aiRepositionTimer <= 0 && myCell.r === activeCell.r && myCell.c === activeCell.c && Math.hypot(goalPos.x - tank.x, goalPos.y - tank.y) < 18) {
             tank.aiStateLabel = activeLabel;
             tank.lastMoveT = 0;
-            const nearest = enemies[0];
-            const watchA = Math.atan2(nearest.y - tank.y, nearest.x - tank.x);
+            const watchA = Math.atan2(enemies[0].y - tank.y, enemies[0].x - tank.x);
             const diff = normalizeAngle(watchA - tank.angle);
-            const turn = Math.abs(diff) > 0.06 ? Math.max(-0.6, Math.min(0.6, diff * 2.5)) : 0;
-            return { throttle: 0, turn, fire: false };
+            return { throttle: 0, turn: Math.abs(diff) > 0.06 ? Math.max(-0.6, Math.min(0.6, diff * 2.5)) : 0, fire: false };
           }
 
-          // Non-camping tank at goal cell without a shot -> close in on enemy to create angle!
           if (!holdStillIfHere && myCell.r === activeCell.r && myCell.c === activeCell.c && Math.hypot(goalPos.x - tank.x, goalPos.y - tank.y) < 18) {
             const neCell = worldToCell(enemies[0].x, enemies[0].y);
-            if (!(neCell.r === myCell.r && neCell.c === myCell.c)) {
-              activeCell = neCell;
-              activeLabel = 'Di chuyển mở góc';
-            }
+            if (!(neCell.r === myCell.r && neCell.c === myCell.c)) { activeCell = neCell; activeLabel = 'Di chuyển mở góc'; }
           }
 
           const step = nextStepFromBFS(myCell.r, myCell.c, activeCell.r, activeCell.c, bfs);
           const wp = step ? cellCenter(step.r, step.c) : cellCenter(activeCell.r, activeCell.c);
-          const dx = wp.x - tank.x, dy = wp.y - tank.y;
-
-          let targetA = Math.atan2(dy, dx);
-          let diff = normalizeAngle(targetA - tank.angle);
+          let diff = normalizeAngle(Math.atan2(wp.y - tank.y, wp.x - tank.x) - tank.angle);
           let throttle = 1;
 
-          if (tank.aiStuckTimer > 0.45) {
-            throttle = -0.85;
-            diff = 1.1;
-            if (tank.aiStuckTimer > 0.9) tank.aiStuckTimer = 0;
-          } else if (Math.abs(diff) > 1.15) {
-            throttle = 0.2;
-          }
+          if (tank.aiStuckTimer > 0.45) { throttle = -0.85; diff = 1.1; if (tank.aiStuckTimer > 0.9) tank.aiStuckTimer = 0; }
+          else if (Math.abs(diff) > 1.15) throttle = 0.2;
 
-          // Look ahead 0.35s: NEVER walk into a predicted bullet trajectory!
-          const stepX = tank.x + Math.cos(tank.angle) * throttle * 32;
-          const stepY = tank.y + Math.sin(tank.angle) * throttle * 32;
-          if (evalBulletDangerAt(stepX, stepY, 0.32, tank).danger > 0.35) {
-            throttle = 0;
-            tank.aiStateLabel = 'Chờ đạn bay qua';
-          } else {
-            tank.aiStateLabel = activeLabel;
-          }
+          if (evalBulletDangerAt(tank.x + Math.cos(tank.angle) * throttle * 32, tank.y + Math.sin(tank.angle) * throttle * 32, 0.32, tank).danger > 0.35) {
+            throttle = 0; tank.aiStateLabel = 'Chờ đạn bay qua';
+          } else tank.aiStateLabel = activeLabel;
 
           const turn = Math.abs(diff) > 0.03 ? Math.max(-1, Math.min(1, diff * 4.5)) : 0;
           tank.lastMoveT = Math.abs(throttle) > 0.2 ? tank.lastMoveT + dt : 0;
           return { throttle, turn, fire: false };
         }
-
         return { throttle: 0, turn: 0, fire: false };
       }
 
       // ============================================================
-      // PLAYER INPUT
+      // PLAYER INPUT & PHYSICS UPDATE
       // ============================================================
       function readPlayerInput(control) {
         let throttle = 0, turn = 0, fire = false;
@@ -1688,9 +1917,6 @@
         return { throttle, turn, fire };
       }
 
-      // ============================================================
-      // PHYSICS & SIMULATION LOOP
-      // ============================================================
       function resolveTankWalls(tank) {
         const minDist = TANK_R + WALL_HALF;
         for (let pass = 0; pass < 3; pass++) {
@@ -1698,11 +1924,8 @@
             const cp = closestPointOnSeg(tank.x, tank.y, wallSegments[i]);
             if (cp.distSq < minDist * minDist) {
               const dist = Math.sqrt(cp.distSq);
-              if (dist > 1e-5) {
-                const push = minDist - dist;
-                tank.x += (cp.dx / dist) * push;
-                tank.y += (cp.dy / dist) * push;
-              } else tank.y += minDist;
+              if (dist > 1e-5) { tank.x += (cp.dx / dist) * (minDist - dist); tank.y += (cp.dy / dist) * (minDist - dist); }
+              else tank.y += minDist;
             }
           }
         }
@@ -1710,13 +1933,44 @@
         tank.y = Math.max(PAD + minDist, Math.min(WORLD_H - PAD - minDist, tank.y));
       }
 
-      function update(dt) {
+      function update(rawDt) {
         if (paused) return;
 
-        const simDt = Math.min(dt, 0.05) * speedMult;
-        if (!roundOver) matchTime += simDt;
-        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 22);
+        // Cinematic Slow-Mo factor!
+        let slowFactor = 1.0;
+        if (slowMoTimer > 0) {
+          slowMoTimer = Math.max(0, slowMoTimer - rawDt);
+          slowFactor = 0.28;
+        }
+        if (impactFlash > 0) impactFlash = Math.max(0, impactFlash - rawDt * 1.4);
 
+        const simDt = Math.min(rawDt, 0.05) * speedMult * slowFactor;
+        if (!roundOver) matchTime += simDt;
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - rawDt * 22);
+
+        // Sudden Death Shrinking Zone past 75s
+        const zoneWarnEl = document.getElementById('zone-warning');
+        if (zoneEnabled && !roundOver && matchTime > 75) {
+          const maxShrink = Math.min(WORLD_W, WORLD_H) * 0.36;
+          zoneMargin = Math.min(maxShrink, (matchTime - 75) * 7.5);
+          if (zoneWarnEl) zoneWarnEl.classList.remove('hidden');
+        } else if (zoneWarnEl) {
+          zoneWarnEl.classList.add('hidden');
+        }
+
+        // Power-up spawning
+        if (powerupsEnabled && !roundOver && powerups.length < 2) {
+          powerupSpawnTimer -= simDt;
+          if (powerupSpawnTimer <= 0) {
+            powerupSpawnTimer = 8.5 + Math.random() * 5.0;
+            const r = Math.floor(Math.random() * ROWS), c = Math.floor(Math.random() * COLS);
+            const pos = cellCenter(r, c);
+            const def = POWERUP_DEFS[Math.floor(Math.random() * POWERUP_DEFS.length)];
+            powerups.push({ ...def, x: pos.x, y: pos.y, pulse: 0 });
+          }
+        }
+
+        // Refresh bullet predictions
         const predHorizon = extremeIQ ? 2.9 : 1.9;
         for (let i = 0; i < bullets.length; i++) {
           bullets[i].predPath = buildBulletPrediction(bullets[i], predHorizon);
@@ -1727,18 +1981,26 @@
           if (!tank.alive) continue;
           if (tank.cooldown > 0) tank.cooldown = Math.max(0, tank.cooldown - simDt);
           if (tank.recoil > 0) tank.recoil = Math.max(0, tank.recoil - simDt * 22);
+          if (tank.turboTimer > 0) tank.turboTimer = Math.max(0, tank.turboTimer - simDt);
 
           const prevX = tank.x, prevY = tank.y;
           const inp = tank.isAI ? computeAI(tank, simDt) : readPlayerInput(tank.control);
+          const spdBoost = tank.turboTimer > 0 ? 1.35 : 1.0;
 
-          tank.angle = normalizeAngle(tank.angle + inp.turn * TANK_TURN_SPEED * simDt);
+          tank.angle = normalizeAngle(tank.angle + inp.turn * TANK_TURN_SPEED * spdBoost * simDt);
 
           if (inp.throttle !== 0) {
-            const spd = inp.throttle > 0 ? TANK_SPEED : TANK_REV_SPEED;
+            const spd = (inp.throttle > 0 ? TANK_SPEED : TANK_REV_SPEED) * spdBoost;
             const step = inp.throttle * spd * simDt;
             tank.x += Math.cos(tank.angle) * step;
             tank.y += Math.sin(tank.angle) * step;
             tank.treadOffset = (tank.treadOffset + step) % 8;
+            tank.treadEmitDist += Math.abs(step);
+            if (tank.treadEmitDist >= 11) {
+              tank.treadEmitDist = 0;
+              treadMarks.push({ x: tank.x, y: tank.y, angle: tank.angle, life: 4.5 });
+              if (treadMarks.length > 90) treadMarks.shift();
+            }
           }
 
           resolveTankWalls(tank);
@@ -1751,34 +2013,78 @@
             tank.totalTime += simDt;
             const isIdle = movedDist < 12 * simDt;
             if (isIdle) tank.idleTime += simDt;
-            if (matchTime < 34) {
-              tank.earlyTotalTime += simDt;
-              if (isIdle) tank.earlyIdleTime += simDt;
-            }
+            if (matchTime < 34) { tank.earlyTotalTime += simDt; if (isIdle) tank.earlyIdleTime += simDt; }
           }
 
           if (inp.fire) fireTank(tank);
+
+          // Power-up pickup
+          for (let p = powerups.length - 1; p >= 0; p--) {
+            const pu = powerups[p];
+            if (Math.hypot(tank.x - pu.x, tank.y - pu.y) < TANK_R + 14) {
+              if (pu.type === 'shield') tank.shield = true;
+              else if (pu.type === 'turbo') tank.turboTimer = 8.0;
+              else if (pu.type === 'laser') tank.weapon = { type: 'laser', charges: 1, icon: pu.icon, color: pu.color };
+              else if (pu.type === 'scatter') tank.weapon = { type: 'scatter', charges: 2, icon: pu.icon, color: pu.color };
+              else if (pu.type === 'mine') tank.weapon = { type: 'mine', charges: 2, icon: pu.icon, color: pu.color };
+              powerups.splice(p, 1);
+              playPickup();
+              particles.push({ kind: 'ring', x: tank.x, y: tank.y, r: 8, maxR: 26, life: 0.3, maxLife: 0.3, color: pu.color });
+              addFloatText(tank.x, tank.y - 22, `${pu.icon} ${pu.label}`, pu.color);
+            }
+          }
+
+          // Sudden Death Zone damage check
+          if (zoneMargin > 0) {
+            if (tank.x < PAD + zoneMargin || tank.x > WORLD_W - PAD - zoneMargin ||
+                tank.y < PAD + zoneMargin || tank.y > WORLD_H - PAD - zoneMargin) {
+              hitTankWithAttack(tank, null, '', 0, 'zone');
+            }
+          }
         }
 
-        // Tank-vs-Tank soft separation
+        // Tank-vs-Tank separation
         for (let i = 0; i < tanks.length; i++) {
           for (let j = i + 1; j < tanks.length; j++) {
             const a = tanks[i], b = tanks[j];
             if (!a.alive || !b.alive) continue;
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const dist = Math.hypot(dx, dy);
+            const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
             const minD = TANK_R * 2.1;
             if (dist < minD && dist > 1e-4) {
-              const push = (minD - dist) * 0.5;
-              const nx = dx / dist, ny = dy / dist;
-              a.x -= nx * push; a.y -= ny * push;
-              b.x += nx * push; b.y += ny * push;
+              const push = (minD - dist) * 0.5, nx = dx / dist, ny = dy / dist;
+              a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
               resolveTankWalls(a); resolveTankWalls(b);
             }
           }
         }
 
-        // 2. Update Bullets
+        // 2. Update Mines
+        for (let i = mines.length - 1; i >= 0; i--) {
+          const mn = mines[i];
+          mn.pulse += simDt * 5;
+          if (mn.armTimer > 0) { mn.armTimer -= simDt; continue; }
+          let detonate = false;
+          for (const t of tanks) {
+            if (!t.alive) continue;
+            if (Math.hypot(t.x - mn.x, t.y - mn.y) < TANK_R + 12) { detonate = true; break; }
+          }
+          if (!detonate) {
+            for (const b of bullets) {
+              if (Math.hypot(b.x - mn.x, b.y - mn.y) < 12) { detonate = true; break; }
+            }
+          }
+          if (detonate) {
+            mines.splice(i, 1);
+            particles.push({ kind: 'ring', x: mn.x, y: mn.y, r: 6, maxR: 54, life: 0.35, maxLife: 0.35, color: '#ef4444' });
+            for (const t of tanks) {
+              if (t.alive && Math.hypot(t.x - mn.x, t.y - mn.y) < 52) {
+                hitTankWithAttack(t, mn.ownerId, mn.ownerName, 0, 'mine');
+              }
+            }
+          }
+        }
+
+        // 3. Update Bullets
         const minWallDist = BULLET_R + WALL_HALF;
         let dodgeUiDirty = false;
         for (let i = bullets.length - 1; i >= 0; i--) {
@@ -1796,9 +2102,7 @@
           let destroyed = false;
 
           for (let s = 0; s < substeps; s++) {
-            b.x += b.vx * subDt;
-            b.y += b.vy * subDt;
-
+            b.x += b.vx * subDt; b.y += b.vy * subDt;
             let bestSeg = null, bestCp = null;
             for (let w = 0; w < wallSegments.length; w++) {
               const cp = closestPointOnSeg(b.x, b.y, wallSegments[w]);
@@ -1820,91 +2124,80 @@
               }
               const vn = b.vx * nx + b.vy * ny;
               if (vn < 0) {
-                b.vx -= 2 * vn * nx;
-                b.vy -= 2 * vn * ny;
+                b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny;
                 b.bounces++;
                 playBounce();
-                particles.push({
-                  kind: 'spark', x: bestCp.cx, y: bestCp.cy,
-                  vx: nx * 30 + (Math.random() - 0.5) * 35,
-                  vy: ny * 30 + (Math.random() - 0.5) * 35,
-                  r: 1.5, life: 0.12, maxLife: 0.12, color: '#6b7280',
-                });
+                particles.push({ kind: 'spark', x: bestCp.cx, y: bestCp.cy, vx: nx * 30 + (Math.random() - 0.5) * 35, vy: ny * 30 + (Math.random() - 0.5) * 35, r: 1.5, life: 0.12, maxLife: 0.12, color: '#6b7280' });
+                if (bestSeg.destructible) damageWallSegment(bestSeg, 1);
               }
             }
 
-            // Tank hit & close-dodge counting!
             for (let t = 0; t < tanks.length; t++) {
               const tank = tanks[t];
               if (!tank.alive) continue;
               if (tank.id === b.ownerId && b.age < SELF_HIT_GRACE && b.bounces === 0) continue;
-
               const dCenter = Math.hypot(tank.x - b.x, tank.y - b.y);
               const hitR = TANK_R + BULLET_R - 1.5;
               if (dCenter <= hitR) {
-                destroyTank(tank, b);
+                hitTankWithAttack(tank, b.ownerId, b.ownerName, b.bounces, 'bullet');
                 destroyed = true;
                 break;
               } else if (tank.id !== b.ownerId) {
                 const clearance = dCenter - hitR;
                 if (clearance < tank.closestDodgePx) tank.closestDodgePx = clearance;
-                // Count a successful close dodge when enemy bullet passes within 28px without hitting!
-                if (clearance < 26 && !b.dodgedBy.has(tank.id)) {
+                if (clearance < 24 && !b.dodgedBy.has(tank.id)) {
                   b.dodgedBy.add(tank.id);
                   tank.dodgesCount++;
                   dodgeUiDirty = true;
+                  if (clearance < 8) addFloatText(tank.x, tank.y - 24, `⚡ Né ${clearance.toFixed(0)}px!`, '#0ea5e9');
                 }
               }
             }
             if (destroyed) break;
           }
-
           if (destroyed) { bullets.splice(i, 1); continue; }
           b.trail.push({ x: b.x, y: b.y });
           if (b.trail.length > 8) b.trail.shift();
         }
         if (dodgeUiDirty) updateSideScoreOnly();
 
-        // 3. Particles
+        // 4. Particles, Lasers, Tread Marks & Floating Text
+        for (const pu of powerups) pu.pulse += simDt * 4;
+        for (let i = lasers.length - 1; i >= 0; i--) { lasers[i].life -= rawDt; if (lasers[i].life <= 0) lasers.splice(i, 1); }
+        for (let i = treadMarks.length - 1; i >= 0; i--) { treadMarks[i].life -= simDt; if (treadMarks[i].life <= 0) treadMarks.splice(i, 1); }
+        for (let i = floatTexts.length - 1; i >= 0; i--) { floatTexts[i].life -= rawDt; floatTexts[i].y -= rawDt * 22; if (floatTexts[i].life <= 0) floatTexts.splice(i, 1); }
         for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.life -= simDt;
+          const p = particles[i]; p.life -= simDt;
           if (p.life <= 0) { particles.splice(i, 1); continue; }
           if (p.kind === 'shard' || p.kind === 'smoke' || p.kind === 'spark') {
-            p.x += p.vx * simDt; p.y += p.vy * simDt;
-            p.vx *= 0.93; p.vy *= 0.93;
+            p.x += p.vx * simDt; p.y += p.vy * simDt; p.vx *= 0.93; p.vy *= 0.93;
             if (p.rot !== undefined) p.rot += p.vrot * simDt;
           }
         }
+        if (particles.length > 140) particles.splice(0, particles.length - 140);
 
-        // 4. Round End Check
+        // 5. Round End Check
         const alive = tanks.filter(t => t.alive);
         if (!roundOver && alive.length <= 1) {
-          if (roundFinishGrace < 0) roundFinishGrace = 0.9;
+          if (roundFinishGrace < 0) roundFinishGrace = 0.85;
           else {
-            roundFinishGrace -= simDt;
+            roundFinishGrace -= rawDt;
             if (roundFinishGrace <= 0) {
               roundOver = true;
               roundEndTimer = 5.5;
               if (alive.length === 1) {
                 const w = alive[0];
-                if (scores[w.id]) {
-                  scores[w.id].wins++;
-                  scores[w.id].points += 1.0;
-                }
+                if (scores[w.id]) { scores[w.id].wins++; scores[w.id].points += 1.0; }
                 playWinChime();
                 updateAllUI();
                 showOverlay(w);
-              } else {
-                updateAllUI();
-                showOverlay(null);
-              }
+              } else { updateAllUI(); showOverlay(null); }
             }
           }
         }
 
         if (roundOver && autoNextRound) {
-          roundEndTimer -= dt;
+          roundEndTimer -= rawDt;
           const cd = document.getElementById('overlay-countdown');
           if (cd) cd.textContent = `Tự động qua ván sau ${Math.max(0, Math.ceil(roundEndTimer))}s`;
           if (roundEndTimer <= 0) startRound();
@@ -1914,23 +2207,43 @@
         const secs = (matchTime % 60).toFixed(1).padStart(4, '0');
         document.getElementById('timer-label').textContent = `${mins}:${secs}`;
         const bc = document.getElementById('bullet-counter');
-        if (bc) bc.textContent = `Đạn trên sân: ${bullets.length}`;
+        if (bc) bc.textContent = `Đạn: ${bullets.length}`;
       }
 
       // ============================================================
-      // CANVAS RENDERER
+      // OPTIMIZED CANVAS RENDERER (Uses Offscreen Maze Cache!)
       // ============================================================
-      function drawTank(tank) {
+      function drawTank(tank, theme) {
         ctx.save();
         ctx.translate(tank.x, tank.y);
+
+        // Shield Halo
+        if (tank.shield) {
+          ctx.beginPath();
+          ctx.arc(0, 0, TANK_R + 5.5, 0, Math.PI * 2);
+          ctx.strokeStyle = '#06b6d4';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(6, 182, 212, 0.12)';
+          ctx.fill();
+        } else if (tank.turboTimer > 0) {
+          ctx.beginPath();
+          ctx.arc(0, 0, TANK_R + 4.5, 0, Math.PI * 2);
+          ctx.strokeStyle = '#8b5cf6';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
         ctx.rotate(tank.angle);
 
-        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
         ctx.beginPath();
         ctx.roundRect(-12.5, -10, 25, 22, 3);
         ctx.fill();
 
-        ctx.fillStyle = '#1f2937';
+        ctx.fillStyle = theme.track;
         ctx.beginPath();
         ctx.roundRect(-13, -12, 26, 4.8, 1.5);
         ctx.roundRect(-13, 7.2, 26, 4.8, 1.5);
@@ -1945,7 +2258,7 @@
         ctx.stroke();
 
         const rx = -tank.recoil;
-        ctx.fillStyle = tank.color;
+        ctx.fillStyle = tank.weapon ? tank.weapon.color : tank.color;
         ctx.strokeStyle = tank.stroke;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -1953,31 +2266,34 @@
         ctx.fill();
         ctx.stroke();
 
+        ctx.fillStyle = tank.color;
         ctx.beginPath();
         ctx.arc(rx * 0.25, 0, 5.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-
         ctx.restore();
 
-        // Name Tag
+        // Upright Name Tag (+ weapon icon if carrying one!)
         ctx.save();
         ctx.font = '600 11px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         const ly = tank.y - TANK_R - 6;
-        ctx.fillStyle = 'rgba(255,255,255,0.88)';
-        const tw = ctx.measureText(tank.name).width;
-        ctx.fillRect(tank.x - tw / 2 - 3, ly - 12, tw + 6, 13);
-        ctx.fillStyle = '#111827';
-        ctx.fillText(tank.name, tank.x, ly);
+        const txt = tank.weapon ? `${tank.name} ${tank.weapon.icon}` : tank.name;
+        const tw = ctx.measureText(txt).width;
+        ctx.fillStyle = theme.labelBg;
+        ctx.beginPath();
+        ctx.roundRect(tank.x - tw / 2 - 4, ly - 13, tw + 8, 14, 4);
+        ctx.fill();
+        ctx.fillStyle = theme.labelText;
+        ctx.fillText(txt, tank.x, ly);
 
         if (showBrain && tank.isAI && tank.aiStateLabel) {
           ctx.font = '500 10px system-ui, -apple-system, sans-serif';
           ctx.textBaseline = 'top';
           const by = tank.y + TANK_R + 5;
           const bw = ctx.measureText(tank.aiStateLabel).width;
-          ctx.fillStyle = 'rgba(15,23,42,0.8)';
+          ctx.fillStyle = 'rgba(15,23,42,0.82)';
           ctx.beginPath();
           ctx.roundRect(tank.x - bw / 2 - 4, by, bw + 8, 14, 4);
           ctx.fill();
@@ -1992,121 +2308,159 @@
         if (canvas.width !== WORLD_W * dpr || canvas.height !== WORLD_H * dpr) {
           canvas.width = WORLD_W * dpr;
           canvas.height = WORLD_H * dpr;
+          mazeCacheDirty = true;
         }
+        if (mazeCacheDirty) renderMazeCache(dpr);
 
+        const theme = THEMES[themeKey] || THEMES.classic;
         ctx.save();
         ctx.scale(dpr, dpr);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
         if (screenShake > 0.1) {
           ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
         }
 
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.03)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let c = 1; c < COLS; c++) { const x = PAD + c * CELL; ctx.moveTo(x, PAD); ctx.lineTo(x, PAD + ROWS * CELL); }
-        for (let r = 1; r < ROWS; r++) { const y = PAD + r * CELL; ctx.moveTo(PAD, y); ctx.lineTo(PAD + COLS * CELL, y); }
-        ctx.stroke();
+        // 1. Blit pre-rendered static maze in ONE fast drawImage call!
+        ctx.drawImage(mazeCache, 0, 0, WORLD_W, WORLD_H);
 
-        for (const m of scorchMarks) {
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.06)';
-          ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+        // 2. Subtle tank tread tracks
+        ctx.fillStyle = theme.tread;
+        for (let i = 0; i < treadMarks.length; i++) {
+          const tm = treadMarks[i];
+          ctx.save();
+          ctx.translate(tm.x, tm.y);
+          ctx.rotate(tm.angle);
+          ctx.globalAlpha = Math.min(1, tm.life / 4.5);
+          ctx.fillRect(-3, -10, 5, 3);
+          ctx.fillRect(-3, 7, 5, 3);
+          ctx.restore();
         }
 
-        // AI BRAIN VISUALIZER
+        // 3. Scorch marks
+        ctx.fillStyle = theme.scorch;
+        for (const m of scorchMarks) { ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); }
+
+        // 4. Sudden-Death Zone Overlay
+        if (zoneMargin > 0) {
+          ctx.fillStyle = theme.zoneFill;
+          ctx.fillRect(PAD, PAD, WORLD_W - PAD * 2, zoneMargin);
+          ctx.fillRect(PAD, WORLD_H - PAD - zoneMargin, WORLD_W - PAD * 2, zoneMargin);
+          ctx.fillRect(PAD, PAD + zoneMargin, zoneMargin, WORLD_H - PAD * 2 - zoneMargin * 2);
+          ctx.fillRect(WORLD_W - PAD - zoneMargin, PAD + zoneMargin, zoneMargin, WORLD_H - PAD * 2 - zoneMargin * 2);
+          ctx.strokeStyle = theme.zoneStroke;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(PAD + zoneMargin, PAD + zoneMargin, WORLD_W - PAD * 2 - zoneMargin * 2, WORLD_H - PAD * 2 - zoneMargin * 2);
+          ctx.setLineDash([]);
+        }
+
+        // 5. Power-ups
+        for (const pu of powerups) {
+          const sc = 1 + Math.sin(pu.pulse) * 0.08;
+          ctx.save();
+          ctx.translate(pu.x, pu.y); ctx.scale(sc, sc);
+          ctx.fillStyle = pu.color + '26'; ctx.strokeStyle = pu.color; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-13, -13, 26, 26, 7); ctx.fill(); ctx.stroke();
+          ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = pu.color; ctx.fillText(pu.icon, 0, 1);
+          ctx.restore();
+        }
+
+        // 6. Mines
+        for (const mn of mines) {
+          const armed = mn.armTimer <= 0;
+          ctx.save();
+          ctx.translate(mn.x, mn.y);
+          ctx.fillStyle = armed ? 'rgba(239, 68, 68, 0.25)' : 'rgba(148, 163, 184, 0.25)';
+          ctx.beginPath(); ctx.arc(0, 0, 9 + Math.sin(mn.pulse) * 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = armed ? '#ef4444' : '#64748b';
+          ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // 7. AI Brain Overlay
         if (showBrain) {
           ctx.save();
-          ctx.setLineDash([4, 4]);
-          ctx.lineWidth = 1.2;
-          for (const b of bullets) {
-            ctx.strokeStyle = 'rgba(239, 68, 68, 0.24)';
-            ctx.beginPath();
-            for (const s of b.predPath) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
-            ctx.stroke();
-          }
+          ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)';
+          ctx.beginPath();
+          for (const b of bullets) for (const s of b.predPath) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
+          ctx.stroke();
           ctx.restore();
 
           for (const t of tanks) {
             if (!t.alive || !t.isAI) continue;
             if (t.aiShotPlan && t.aiShotPlan.ok && t.aiShotPlan.points.length >= 2) {
               ctx.save();
-              ctx.strokeStyle = t.color + '88';
-              ctx.lineWidth = 1.8;
-              ctx.setLineDash([6, 4]);
+              ctx.strokeStyle = t.color + '99'; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
               ctx.beginPath();
               ctx.moveTo(t.aiShotPlan.points[0].x, t.aiShotPlan.points[0].y);
-              for (let k = 1; k < t.aiShotPlan.points.length; k++) {
-                ctx.lineTo(t.aiShotPlan.points[k].x, t.aiShotPlan.points[k].y);
-              }
+              for (let k = 1; k < t.aiShotPlan.points.length; k++) ctx.lineTo(t.aiShotPlan.points[k].x, t.aiShotPlan.points[k].y);
               ctx.stroke();
-              ctx.setLineDash([]);
-              ctx.fillStyle = t.color;
+              ctx.setLineDash([]); ctx.fillStyle = t.color;
               for (let k = 1; k < t.aiShotPlan.points.length - 1; k++) {
-                ctx.beginPath();
-                ctx.arc(t.aiShotPlan.points[k].x, t.aiShotPlan.points[k].y, 3.5, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(t.aiShotPlan.points[k].x, t.aiShotPlan.points[k].y, 3.5, 0, Math.PI * 2); ctx.fill();
               }
               ctx.restore();
             }
             if (t.aiDodgePath && t.aiDodgePath.length > 1) {
               ctx.save();
-              ctx.strokeStyle = '#0ea5e9';
-              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 1.8;
               ctx.beginPath();
               ctx.moveTo(t.aiDodgePath[0].x, t.aiDodgePath[0].y);
-              for (let k = 1; k < t.aiDodgePath.length; k++) {
-                ctx.lineTo(t.aiDodgePath[k].x, t.aiDodgePath[k].y);
-              }
+              for (let k = 1; k < t.aiDodgePath.length; k++) ctx.lineTo(t.aiDodgePath[k].x, t.aiDodgePath[k].y);
               ctx.stroke();
               ctx.restore();
             }
           }
         }
 
-        // Maze Walls
-        ctx.strokeStyle = '#18181b';
-        ctx.lineWidth = WALL_THICK;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        for (let i = 0; i < wallSegments.length; i++) {
-          const s = wallSegments[i];
-          ctx.moveTo(s.x1, s.y1);
-          ctx.lineTo(s.x2, s.y2);
+        // 8. Laser Beams
+        for (const ls of lasers) {
+          const alpha = Math.max(0, ls.life / ls.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = ls.color;
+          ctx.shadowColor = ls.color;
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 4.5 * alpha + 1.5;
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ls.points[0].x, ls.points[0].y);
+          for (let k = 1; k < ls.points.length; k++) ctx.lineTo(ls.points[k].x, ls.points[k].y);
+          ctx.stroke();
+          ctx.restore();
         }
-        ctx.stroke();
 
-        // Bullets
+        // 9. Bullets & Motion Trails
         for (let i = 0; i < bullets.length; i++) {
           const b = bullets[i];
           if (b.trail.length > 1) {
             for (let k = 1; k < b.trail.length; k++) {
               const p0 = b.trail[k - 1], p1 = b.trail[k];
               if (Math.hypot(p1.x - p0.x, p1.y - p0.y) > 35) continue;
-              ctx.strokeStyle = 'rgba(71, 85, 105, 0.28)';
+              ctx.strokeStyle = theme.trail;
               ctx.lineWidth = (k / b.trail.length) * 2.6;
               ctx.lineCap = 'round';
               ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
             }
           }
-          ctx.fillStyle = '#111827';
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, BULLET_R, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.save();
+          if (theme.bulletGlow) { ctx.shadowColor = theme.bulletGlow; ctx.shadowBlur = 8; }
+          ctx.fillStyle = theme.bullet;
+          ctx.beginPath(); ctx.arc(b.x, b.y, BULLET_R, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
 
-        // Tanks
-        for (const t of tanks) if (t.alive) drawTank(t);
+        // 10. Tanks
+        for (const t of tanks) if (t.alive) drawTank(t, theme);
 
-        // Particles
+        // 11. Particles
         for (const p of particles) {
           const alpha = Math.max(0, p.life / p.maxLife);
           ctx.save(); ctx.globalAlpha = alpha;
           if (p.kind === 'ring') {
-            ctx.strokeStyle = p.color; ctx.lineWidth = 2;
+            ctx.strokeStyle = p.color; ctx.lineWidth = 2.2;
             ctx.beginPath(); ctx.arc(p.x, p.y, p.r + (p.maxR - p.r) * (1 - alpha), 0, Math.PI * 2); ctx.stroke();
           } else if (p.kind === 'shard') {
             ctx.translate(p.x, p.y); ctx.rotate(p.rot);
@@ -2118,15 +2472,34 @@
           ctx.restore();
         }
 
+        // 12. Floating Combat Callouts
+        for (const ft of floatTexts) {
+          const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.6);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = '800 12px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = theme.bg;
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        // Subtle Impact Flash on Kill
+        if (impactFlash > 0) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${impactFlash * 0.35})`;
+          ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        }
+
         ctx.restore();
       }
 
       // ============================================================
-      // UI RENDERERS
+      // UI RENDERERS & SETTINGS BUILDER
       // ============================================================
-      function formatPts(p) {
-        return Number.isInteger(p) ? String(p) : p.toFixed(1);
-      }
+      function formatPts(p) { return Number.isInteger(p) ? String(p) : p.toFixed(1); }
 
       function tankIconSVG(color, stroke) {
         return `
@@ -2140,17 +2513,63 @@
         `;
       }
 
+      function updateThemeUI() {
+        const th = THEMES[themeKey] || THEMES.classic;
+        const isDarkTheme = (themeKey === 'cyberpunk' || themeKey === 'matrix');
+        document.documentElement.classList.toggle('dark-theme', isDarkTheme);
+        document.getElementById('btn-theme').textContent = `${th.icon} ${th.name}`;
+        const picker = document.getElementById('theme-picker');
+        picker.innerHTML = THEME_ORDER.map(k => {
+          const item = THEMES[k];
+          const active = k === themeKey;
+          return `
+            <button data-theme="${k}" class="theme-opt-btn btn-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-left cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--primary)]/10 font-semibold text-[var(--foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]'}">
+              <span class="theme-dot border border-black/20" style="background:${item.swatch}"></span>
+              <span>${item.name}</span>
+            </button>
+          `;
+        }).join('');
+        picker.querySelectorAll('.theme-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            themeKey = btn.dataset.theme;
+            mazeCacheDirty = true;
+            updateThemeUI();
+            savePrefs();
+            draw();
+          });
+        });
+      }
+
+      function buildNameInputs() {
+        const container = document.getElementById('name-inputs');
+        container.innerHTML = DEFAULT_AI_PROFILES.map(p => `
+          <label class="flex items-center gap-1.5 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
+            <input data-ai-id="${p.id}" type="text" maxlength="14" value="${p.name}" class="ai-name-input w-full bg-transparent text-[var(--foreground)] outline-none text-xs font-medium" />
+          </label>
+        `).join('');
+        container.querySelectorAll('.ai-name-input').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const prof = DEFAULT_AI_PROFILES.find(p => p.id === e.target.dataset.aiId);
+            if (!prof) return;
+            const val = e.target.value.trim() || prof.defaultName;
+            prof.name = val; prof.displayName = val;
+            const live = tanks.find(t => t.id === prof.id);
+            if (live) { live.name = val; live.displayName = val; }
+            if (scores[prof.id]) { scores[prof.id].name = val; scores[prof.id].displayName = val; }
+            savePrefs();
+            updateAllUI();
+          });
+        });
+      }
+
       function updateSideScoreOnly() {
         const sideEl = document.getElementById('side-score-list');
         sideEl.innerHTML = tanks.map(t => {
           const s = scores[t.id];
           const deadCls = t.alive ? '' : 'opacity-45';
-          const killBadge = s.roundKills > 0
-            ? `<span class="px-1 py-0.5 rounded bg-[var(--accent)] text-[var(--foreground)] font-mono text-[10px] font-bold">K${s.roundKills}</span>`
-            : '';
-          const dodgeBadge = t.dodgesCount > 0
-            ? `<span class="text-[10px] text-[var(--muted-foreground)] font-mono" title="Số pha né đạn sát nút">⚡${t.dodgesCount}</span>`
-            : '';
+          const killBadge = s.roundKills > 0 ? `<span class="px-1 py-0.5 rounded bg-[var(--accent)] text-[var(--foreground)] font-mono text-[10px] font-bold">K${s.roundKills}</span>` : '';
+          const dodgeBadge = t.dodgesCount > 0 ? `<span class="text-[10px] text-[var(--muted-foreground)] font-mono" title="Pha né sát nút">⚡${t.dodgesCount}</span>` : '';
           return `
             <div class="flex items-center justify-between gap-1.5 py-0.5 ${deadCls}">
               <div class="flex items-center gap-1.5 min-w-0">
@@ -2158,8 +2577,7 @@
                 <span class="truncate font-medium ${t.alive ? 'text-[var(--foreground)]' : 'line-through text-[var(--muted-foreground)]'}">${t.name}</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0 font-mono tabular-nums">
-                ${dodgeBadge}
-                ${killBadge}
+                ${dodgeBadge}${killBadge}
                 <span class="font-semibold text-[var(--foreground)]">${formatPts(s.points)}</span>
               </div>
             </div>
@@ -2169,7 +2587,7 @@
 
       function updateAllUI() {
         document.getElementById('round-subtitle').textContent =
-          `${extremeIQ ? 'GRANDMASTER AI (CỰC HẠN)' : 'TACTICAL AI'} • Free-for-all • Ván #${roundNum}`;
+          `${extremeIQ ? 'GRANDMASTER AI' : 'TACTICAL AI'} • ${MAP_SIZES[mapSizeKey].label} • Ván #${roundNum}`;
 
         updateSideScoreOnly();
 
@@ -2188,6 +2606,9 @@
             </div>
           `;
         }).join('');
+
+        const recEl = document.getElementById('record-badge');
+        if (recEl) recEl.textContent = bestBounceRecord >= 1 ? `Kỷ lục: nảy ${bestBounceRecord} băng` : '';
 
         const logEl = document.getElementById('event-log');
         if (roundEvents.length === 0) {
@@ -2208,17 +2629,13 @@
 
         if (winner) {
           title.innerHTML = `${tankIconSVG(winner.color, winner.stroke)} <span>Kết quả ván này: ${winner.name} thắng (${matchTime.toFixed(1)} giây)</span>`;
-
           const earlyPct = winner.earlyTotalTime > 1
             ? Math.round((winner.earlyIdleTime / winner.earlyTotalTime) * 100)
             : Math.round((winner.idleTime / Math.max(0.1, winner.totalTime)) * 100);
-          const firstShotTxt = winner.firstShotTime !== null
-            ? `phát bắn đầu ở giây ${winner.firstShotTime.toFixed(1)}`
-            : `không cần bắn phát nào`;
+          const firstShotTxt = winner.firstShotTime !== null ? `bắn phát đầu ở giây ${winner.firstShotTime.toFixed(1)}` : `không cần bắn phát nào`;
           const dodgeTxt = winner.closestDodgePx < 60
-            ? `, né sát nút ${winner.dodgesCount} viên (gần nhất chỉ ${Math.max(0.5, winner.closestDodgePx).toFixed(1)} pixel)`
+            ? `, né sát nút ${winner.dodgesCount} viên (gần nhất ${Math.max(0.5, winner.closestDodgePx).toFixed(1)} px)`
             : `, tổng bắn ${winner.shotsFired} phát`;
-
           tele.textContent = `${winner.name}: giữ vị trí ${earlyPct}% giai đoạn đầu, ${firstShotTxt}${dodgeTxt}.`;
         } else {
           title.textContent = `🤝 Hòa nhau! (${matchTime.toFixed(1)} giây)`;
@@ -2228,57 +2645,41 @@
         timeline.innerHTML = roundEvents.map(ev =>
           `<div class="text-center"><span class="font-mono font-semibold">${ev.time.toFixed(1)} giây:</span> ${ev.text}</div>`
         ).join('');
-
         cd.textContent = autoNextRound ? 'Tự động qua ván sau 5s' : '';
         ov.classList.remove('hidden');
       }
 
-      function hideOverlay() {
-        document.getElementById('overlay').classList.add('hidden');
-      }
+      function hideOverlay() { document.getElementById('overlay').classList.add('hidden'); }
 
       function updateModeButtons() {
         const map = { ai: 'mode-ai', '1p': 'mode-1p', '2p': 'mode-2p' };
         Object.entries(map).forEach(([m, id]) => {
           const el = document.getElementById(id);
-          if (m === mode) {
-            el.className = 'btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]';
-          } else {
-            el.className = 'btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]';
-          }
+          el.className = m === mode
+            ? 'btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]';
         });
 
         const botRow = document.getElementById('bot-count-row');
         const touchEl = document.getElementById('touch-controls');
         const helpEl = document.getElementById('controls-help');
-        const rosterBtn = document.getElementById('btn-roster-size');
 
         if (mode === 'ai') {
-          botRow.classList.add('hidden');
-          touchEl.classList.add('hidden');
-          rosterBtn.classList.remove('hidden');
+          botRow.classList.add('hidden'); touchEl.classList.add('hidden');
           helpEl.innerHTML = `
-            <div>• <strong>Chế độ IQ Cực Hạn</strong>: AI dự đoán trước 5 lần nảy đạn (2.9s), né cả tia ngắm địch, bắn thò thụt và giăng bẫy 2 viên kẹp góc!</div>
-            <div>• Phím tắt: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">B</kbd> xem suy nghĩ AI, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">R</kbd> map mới, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">P</kbd> tạm dừng.</div>
+            <div>• Bấm <strong>⚙️ Tùy chỉnh</strong> để đổi 4 giao diện (Cyber Neon, Sa Mạc, Ma Trận...), đổi tên AI, kích thước map & vật phẩm.</div>
+            <div>• Phím tắt: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">T</kbd> đổi theme, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">B</kbd> xem suy nghĩ AI, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">R</kbd> map mới, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">P</kbd> tạm dừng.</div>
           `;
         } else if (mode === '1p') {
-          botRow.classList.remove('hidden');
-          touchEl.classList.remove('hidden');
-          rosterBtn.classList.add('hidden');
+          botRow.classList.remove('hidden'); touchEl.classList.remove('hidden');
           document.getElementById('bot-count-slider').max = 5;
           helpEl.innerHTML = `
             <div>• <strong>Bạn (P1)</strong>: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">WASD</kbd> hoặc <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">↑↓←→</kbd> lái xe, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Space</kbd> / <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Enter</kbd> bắn.</div>
-            <div>• Thử thách cực gắt: AI ở chế độ <strong>IQ Cực Hạn</strong> né đạn gần như tuyệt đối — hãy dồn nó vào ngõ cụt rồi bắn 2 viên khóa đường!</div>
+            <div>• Nhặt ⚡ Laser, 🛡️ Giáp, 💣 Mìn hoặc bắn vỡ tường nứt để mở đường đánh úp dàn AI Cực Hạn!</div>
           `;
         } else {
-          botRow.classList.remove('hidden');
-          touchEl.classList.add('hidden');
-          rosterBtn.classList.add('hidden');
-          if (botCount > 4) {
-            botCount = 4;
-            document.getElementById('bot-count-slider').value = 4;
-            document.getElementById('bot-count-val').textContent = '4';
-          }
+          botRow.classList.remove('hidden'); touchEl.classList.add('hidden');
+          if (botCount > 4) { botCount = 4; document.getElementById('bot-count-slider').value = 4; document.getElementById('bot-count-val').textContent = '4'; }
           document.getElementById('bot-count-slider').max = 4;
           helpEl.innerHTML = `
             <div>• <strong>P1 (Đỏ)</strong>: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">WASD</kbd> lái, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Space</kbd> / <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Q</kbd> bắn.</div>
@@ -2287,19 +2688,39 @@
         }
       }
 
+      function syncSettingsControls() {
+        document.getElementById('opt-extreme-iq').checked = extremeIQ;
+        document.getElementById('opt-powerups').checked = powerupsEnabled;
+        document.getElementById('opt-destructible').checked = destructibleEnabled;
+        document.getElementById('opt-slowmo').checked = slowMoEnabled;
+        document.getElementById('opt-zone').checked = zoneEnabled;
+        document.getElementById('opt-fps').checked = showFps;
+        document.getElementById('fps-label').classList.toggle('hidden', !showFps);
+
+        document.querySelectorAll('.size-btn').forEach(btn => {
+          const active = btn.dataset.size === mapSizeKey;
+          btn.className = active
+            ? 'size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold'
+            : 'size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium';
+        });
+
+        const b5 = document.getElementById('btn-5ai'), b6 = document.getElementById('btn-6ai');
+        b5.className = aiRosterCount === 5 ? 'btn-pill px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold' : 'btn-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium';
+        b6.className = aiRosterCount === 6 ? 'btn-pill px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold' : 'btn-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium';
+      }
+
       // ============================================================
-      // CONTROLS & EVENTS
+      // EVENTS & BINDINGS
       // ============================================================
       document.getElementById('mode-ai').addEventListener('click', () => { mode = 'ai'; updateModeButtons(); startRound(); });
       document.getElementById('mode-1p').addEventListener('click', () => { mode = '1p'; updateModeButtons(); startRound(); });
       document.getElementById('mode-2p').addEventListener('click', () => { mode = '2p'; updateModeButtons(); startRound(); });
-
       document.getElementById('btn-new-round').addEventListener('click', startRound);
       document.getElementById('btn-overlay-next').addEventListener('click', startRound);
 
       document.getElementById('btn-pause').addEventListener('click', () => {
         paused = !paused;
-        document.getElementById('btn-pause').textContent = paused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
+        document.getElementById('btn-pause').textContent = paused ? '▶' : '⏸';
       });
 
       const speeds = [1.0, 1.5, 2.0, 0.5];
@@ -2310,57 +2731,80 @@
         document.getElementById('btn-speed').textContent = `⚡ ${speedMult.toFixed(1)}×`;
       });
 
-      document.getElementById('btn-iq').addEventListener('click', () => {
-        extremeIQ = !extremeIQ;
-        const btn = document.getElementById('btn-iq');
-        btn.textContent = extremeIQ ? '🔥 IQ: Cực Hạn' : '⚙️ IQ: Tiêu Chuẩn';
-        if (extremeIQ) btn.classList.add('border-[var(--primary)]', 'text-[var(--primary)]');
-        else btn.classList.remove('border-[var(--primary)]', 'text-[var(--primary)]');
-        updateAllUI();
-      });
+      function cycleTheme() {
+        const idx = (THEME_ORDER.indexOf(themeKey) + 1) % THEME_ORDER.length;
+        themeKey = THEME_ORDER[idx];
+        mazeCacheDirty = true;
+        updateThemeUI();
+        savePrefs();
+        draw();
+      }
+      document.getElementById('btn-theme').addEventListener('click', cycleTheme);
 
       function toggleBrain() {
         showBrain = !showBrain;
         const btn = document.getElementById('btn-brain');
-        btn.textContent = showBrain ? '🧠 Suy nghĩ AI: Bật' : '🧠 Suy nghĩ AI: Tắt';
-        if (showBrain) btn.classList.add('border-[var(--primary)]', 'text-[var(--primary)]');
-        else btn.classList.remove('border-[var(--primary)]', 'text-[var(--primary)]');
+        btn.textContent = showBrain ? '🧠 AI: Bật' : '🧠 AI: Tắt';
+        btn.classList.toggle('border-[var(--primary)]', showBrain);
+        btn.classList.toggle('text-[var(--primary)]', showBrain);
       }
       document.getElementById('btn-brain').addEventListener('click', toggleBrain);
 
-      document.getElementById('btn-roster-size').addEventListener('click', () => {
-        aiRosterCount = aiRosterCount === 5 ? 6 : 5;
-        document.getElementById('btn-roster-size').textContent = `👥 ${aiRosterCount} AI`;
-        startRound();
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        document.getElementById('settings-panel').classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        document.getElementById('settings-panel').classList.add('hidden');
       });
 
       document.getElementById('btn-sound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
-        document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+        document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      });
+
+      document.getElementById('opt-extreme-iq').addEventListener('change', (e) => { extremeIQ = e.target.checked; savePrefs(); updateAllUI(); });
+      document.getElementById('opt-powerups').addEventListener('change', (e) => { powerupsEnabled = e.target.checked; if (!powerupsEnabled) powerups = []; savePrefs(); });
+      document.getElementById('opt-destructible').addEventListener('change', (e) => { destructibleEnabled = e.target.checked; savePrefs(); startRound(); });
+      document.getElementById('opt-slowmo').addEventListener('change', (e) => { slowMoEnabled = e.target.checked; savePrefs(); });
+      document.getElementById('opt-zone').addEventListener('change', (e) => { zoneEnabled = e.target.checked; if (!zoneEnabled) zoneMargin = 0; savePrefs(); });
+      document.getElementById('opt-fps').addEventListener('change', (e) => { showFps = e.target.checked; document.getElementById('fps-label').classList.toggle('hidden', !showFps); savePrefs(); });
+
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          mapSizeKey = btn.dataset.size;
+          syncSettingsControls();
+          savePrefs();
+          startRound();
+        });
+      });
+
+      document.getElementById('btn-5ai').addEventListener('click', () => { aiRosterCount = 5; syncSettingsControls(); savePrefs(); if (mode === 'ai') startRound(); });
+      document.getElementById('btn-6ai').addEventListener('click', () => { aiRosterCount = 6; syncSettingsControls(); savePrefs(); if (mode === 'ai') startRound(); });
+
+      document.getElementById('btn-reset-names').addEventListener('click', () => {
+        DEFAULT_AI_PROFILES.forEach(p => { p.name = p.defaultName; p.displayName = p.defaultName.toUpperCase(); });
+        buildNameInputs(); savePrefs(); startRound();
       });
 
       document.getElementById('chk-auto-next').addEventListener('change', (e) => { autoNextRound = e.target.checked; });
-
       document.getElementById('bot-count-slider').addEventListener('input', (e) => {
         botCount = parseInt(e.target.value, 10);
         document.getElementById('bot-count-val').textContent = String(botCount);
         startRound();
       });
-
       document.getElementById('btn-reset-scores').addEventListener('click', () => {
         Object.values(scores).forEach(s => { s.points = 0; s.roundKills = 0; s.totalKills = 0; s.wins = 0; });
+        bestBounceRecord = 0;
         updateAllUI();
       });
 
       window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
         if (e.code === 'KeyR') { startRound(); return; }
-        if (e.code === 'KeyP') {
-          paused = !paused;
-          document.getElementById('btn-pause').textContent = paused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
-          return;
-        }
+        if (e.code === 'KeyP') { paused = !paused; document.getElementById('btn-pause').textContent = paused ? '▶' : '⏸'; return; }
         if (e.code === 'KeyB') { toggleBrain(); return; }
+        if (e.code === 'KeyT') { cycleTheme(); return; }
         keys.add(e.code);
       }, { passive: false });
 
@@ -2377,7 +2821,7 @@
         btn.addEventListener('pointercancel', up);
       });
 
-      window.addEventListener('themechange', draw);
+      window.addEventListener('themechange', () => { mazeCacheDirty = true; draw(); });
 
       // ============================================================
       // MAIN LOOP
@@ -2386,11 +2830,24 @@
       function loop(ts) {
         const dt = (ts - lastTs) / 1000;
         lastTs = ts;
+
+        if (showFps) {
+          fpsFrames++; fpsAccum += dt;
+          if (fpsAccum >= 0.4) {
+            currentFps = Math.round(fpsFrames / fpsAccum);
+            document.getElementById('fps-label').textContent = `${currentFps} FPS`;
+            fpsFrames = 0; fpsAccum = 0;
+          }
+        }
+
         update(dt);
         draw();
         requestAnimationFrame(loop);
       }
 
+      updateThemeUI();
+      buildNameInputs();
+      syncSettingsControls();
       updateModeButtons();
       startRound();
       requestAnimationFrame(loop);
