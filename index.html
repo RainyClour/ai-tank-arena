@@ -40,124 +40,140 @@
       border-radius: 9999px;
       display: inline-block;
     }
+    .toggle-chip {
+      transition: all 120ms ease;
+    }
+    .toggle-chip[data-on="true"] {
+      background: color-mix(in srgb, var(--primary) 14%, var(--background));
+      border-color: var(--primary);
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .toggle-chip[data-on="false"] {
+      background: var(--background);
+      border-color: var(--border);
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
   <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
-    <!-- Top Control Bar -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <!-- Mode Selector -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="mode-ai" class="btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
-          🤖 AI Đấu Trí
-        </button>
-        <button id="mode-1p" class="btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
-          🎮 1 Người vs AI
-        </button>
-        <button id="mode-2p" class="btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
-          ⚔️ 2 Người Chơi
-        </button>
-      </div>
-
-      <!-- Quick Action Toolbar -->
-      <div class="flex flex-wrap items-center gap-1.5 text-xs">
-        <button id="btn-new-round" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Ván mới (R)">
-          ↻ Map mới
-        </button>
-        <button id="btn-pause" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Tạm dừng (P)">
-          ⏸
-        </button>
-        <button id="btn-speed" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer tabular-nums" title="Tốc độ trận đấu">
-          ⚡ 1.0×
-        </button>
-        <button id="btn-theme" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Đổi giao diện đấu trường (T)">
-          🎨 Giấy Trắng
-        </button>
-        <button id="btn-brain" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Xem suy nghĩ AI (B)">
-          🧠 AI: Tắt
-        </button>
-        <button id="btn-settings" class="btn-pill px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Cài đặt nâng cao & đổi tên xe tăng">
-          ⚙️ Tùy chỉnh
-        </button>
-        <button id="btn-sound" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Bật/tắt âm thanh (M)">
-          🔊
-        </button>
-      </div>
-    </div>
-
-    <!-- Collapsible Settings & Customization Panel -->
-    <div id="settings-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3 text-xs">
-      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
-        <span class="font-bold text-[var(--foreground)] text-sm">⚙️ Tùy Chỉnh Đấu Trường & Luật Chơi</span>
-        <button id="btn-close-settings" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer font-semibold">✕ Đóng</button>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <!-- Theme Picker -->
-        <div class="space-y-1.5">
-          <div class="font-semibold text-[var(--foreground)]">Giao diện bàn đấu</div>
-          <div id="theme-picker" class="grid grid-cols-2 gap-1.5"></div>
+    <!-- UNIFIED TOP CONTROL PANEL -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden shadow-sm">
+      <!-- Row 1: Modes + Match Actions + Collapse -->
+      <div class="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="mode-ai" class="btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+            🤖 AI Đấu Trí
+          </button>
+          <button id="mode-1p" class="btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+            🎮 1 Người vs AI
+          </button>
+          <button id="mode-2p" class="btn-pill px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+            ⚔️ 2 Người Chơi
+          </button>
         </div>
 
-        <!-- Gameplay Toggles -->
-        <div class="space-y-1.5">
-          <div class="font-semibold text-[var(--foreground)]">Tính năng thú vị</div>
-          <div class="space-y-1.5 text-[var(--muted-foreground)]">
-            <label class="flex items-center justify-between gap-2 cursor-pointer">
-              <span>🔥 IQ AI Cực Hạn (Grandmaster)</span>
-              <input id="opt-extreme-iq" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
-            </label>
-            <label class="flex items-center justify-between gap-2 cursor-pointer">
-              <span>✨ Vật phẩm (Laser, Giáp, 3 Tia, Mìn)</span>
-              <input id="opt-powerups" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
-            </label>
-            <label class="flex items-center justify-between gap-2 cursor-pointer">
-              <span>🧱 Tường nứt phá hủy được</span>
-              <input id="opt-destructible" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
-            </label>
-            <label class="flex items-center justify-between gap-2 cursor-pointer">
-              <span>🎬 Slow-Mo pha kết liễu / nảy 2+ băng</span>
-              <input id="opt-slowmo" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
-            </label>
-            <label class="flex items-center justify-between gap-2 cursor-pointer">
-              <span>🔴 Vòng bo thu hẹp (sau 75s)</span>
-              <input id="opt-zone" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
-            </label>
-          </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button id="btn-new-round" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Ván mới (R)">
+            ↻ Map mới
+          </button>
+          <button id="btn-pause" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Tạm dừng (P)">
+            ⏸ Dừng
+          </button>
+          <button id="btn-speed" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer tabular-nums" title="Tốc độ trận đấu">
+            ⚡ 1.0×
+          </button>
+          <button id="btn-sound" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Bật/tắt âm thanh">
+            🔊
+          </button>
+          <button id="btn-reset-scores" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Đặt lại bảng điểm">
+            🗑 Xóa điểm
+          </button>
+          <button id="btn-toggle-panel" class="btn-pill px-2.5 py-1.5 rounded-lg font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] cursor-pointer" title="Thu gọn / Mở rộng bảng tùy chọn">
+            ▴ Thu gọn
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Unified Feature Toggles, Themes, Map & Roster -->
+      <div id="control-body" class="px-3 py-2.5 space-y-2.5 text-xs bg-[var(--background)]/35">
+        <!-- 1-Click Feature Toggle Chips -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="chip-dark" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="false" title="Bật/tắt giao diện tối">
+            🌙 Giao diện tối
+          </button>
+          <button id="chip-iq" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="true" title="Trí tuệ AI Cực Hạn (Grandmaster)">
+            🔥 IQ Cực Hạn
+          </button>
+          <button id="chip-zone" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="true" title="Thu bo thu hẹp bản đồ sau 75 giây">
+            🔴 Thu bo (75s)
+          </button>
+          <button id="chip-powerups" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="true" title="Vật phẩm: Laser, 3 Tia, Giáp, Turbo, Mìn">
+            ✨ Vật phẩm
+          </button>
+          <button id="chip-destructible" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="true" title="Tường nứt có thể bắn vỡ">
+            🧱 Phá tường
+          </button>
+          <button id="chip-slowmo" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="true" title="Làm chậm điện ảnh ở pha kết liễu / nảy 2+ băng">
+            🎬 Slow-Mo
+          </button>
+          <button id="chip-brain" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="false" title="Hiển thị đường tính góc nảy & né đạn của AI (B)">
+            🧠 Suy nghĩ AI
+          </button>
+          <button id="chip-autonext" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="true" title="Tự động chuyển sang ván mới">
+            🔁 Tự qua ván
+          </button>
+          <button id="chip-fps" class="toggle-chip btn-pill px-2.5 py-1 rounded-lg border cursor-pointer" data-on="false" title="Hiển thị bộ đếm FPS">
+            📊 FPS
+          </button>
         </div>
 
-        <!-- Map Size & Roster -->
-        <div class="space-y-2">
-          <div class="font-semibold text-[var(--foreground)]">Kích thước map & Đội hình</div>
-          <div class="flex items-center gap-1.5" id="map-size-picker">
-            <button data-size="small" class="size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium">8×5 Nhanh</button>
-            <button data-size="normal" class="size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold">10×6 Chuẩn</button>
-            <button data-size="large" class="size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium">12×7 Rộng</button>
+        <!-- Secondary Row: Arena Theme + Map Size + Roster + Rename -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]/70">
+          <!-- Arena Theme Pills -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)] font-medium mr-0.5">Bàn đấu:</span>
+            <div id="theme-picker" class="flex flex-wrap items-center gap-1"></div>
           </div>
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-[var(--muted-foreground)]">Số AI chế độ xem:</span>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-5ai" class="btn-pill px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold">5 AI</button>
-              <button id="btn-6ai" class="btn-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium">6 AI (+Qwen)</button>
+
+          <!-- Map Size + Roster + Rename Button -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1" id="map-size-picker">
+              <span class="text-[var(--muted-foreground)] font-medium mr-0.5">Map:</span>
+              <button data-size="small" class="size-btn btn-pill px-2 py-1 rounded-md border cursor-pointer">8×5</button>
+              <button data-size="normal" class="size-btn btn-pill px-2 py-1 rounded-md border cursor-pointer">10×6</button>
+              <button data-size="large" class="size-btn btn-pill px-2 py-1 rounded-md border cursor-pointer">12×7</button>
             </div>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-[var(--muted-foreground)]">Hiển thị FPS:</span>
-            <label class="flex items-center gap-1.5 cursor-pointer">
-              <input id="opt-fps" type="checkbox" class="accent-[var(--primary)] cursor-pointer" />
-              <span>Bật</span>
-            </label>
-          </div>
-        </div>
-      </div>
 
-      <!-- Custom Tank Names -->
-      <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-[var(--foreground)]">Đổi tên các xe tăng (tự lưu)</span>
-          <button id="btn-reset-names" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">Khôi phục tên gốc</button>
+            <!-- 5 AI / 6 AI (shown in AI mode) -->
+            <div id="ai-roster-picker" class="flex items-center gap-1">
+              <button id="btn-5ai" class="btn-pill px-2 py-1 rounded-md border cursor-pointer">5 AI</button>
+              <button id="btn-6ai" class="btn-pill px-2 py-1 rounded-md border cursor-pointer">6 AI</button>
+            </div>
+
+            <!-- Bot Count Slider (shown in 1P / 2P mode) -->
+            <div id="bot-count-row" class="hidden flex items-center gap-1.5">
+              <span class="text-[var(--muted-foreground)]">Bot AI:</span>
+              <input id="bot-count-slider" type="range" min="1" max="5" value="4" class="w-20 accent-[var(--primary)]" />
+              <span id="bot-count-val" class="font-mono font-semibold tabular-nums text-[var(--foreground)] w-3 text-right">4</span>
+            </div>
+
+            <button id="btn-toggle-names" class="btn-pill px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              ✏️ Đổi tên
+            </button>
+          </div>
         </div>
-        <div id="name-inputs" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2"></div>
+
+        <!-- Inline Expandable Tank Rename Bar -->
+        <div id="names-bar" class="hidden pt-2 border-t border-[var(--border)]/70 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[var(--foreground)]">Đổi tên các xe tăng (tự lưu)</span>
+            <button id="btn-reset-names" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">Khôi phục tên gốc</button>
+          </div>
+          <div id="name-inputs" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2"></div>
+        </div>
       </div>
     </div>
 
@@ -224,68 +240,32 @@
       <div id="bottom-score-strip" class="px-3 py-2.5 border-t border-[var(--border)] bg-[var(--background)]/60 grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
     </div>
 
-    <!-- Bottom Info & Controls Row -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-      <!-- AI Personalities & Power-ups Legend -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-        <div class="font-semibold text-[var(--foreground)] flex items-center justify-between">
-          <span>Vật phẩm & Phong cách AI</span>
-          <label class="flex items-center gap-1.5 font-normal text-[var(--muted-foreground)] cursor-pointer">
-            <input id="chk-auto-next" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
-            Tự qua ván
-          </label>
-        </div>
+    <!-- Compact Footer: Guide & Mobile Touch Controls -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="controls-help" class="text-[var(--muted-foreground)] leading-relaxed"></div>
         <div class="flex flex-wrap gap-1.5 text-[11px]">
-          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">⚡ <strong>Laser</strong>: Tia nảy 2 băng tức thời</span>
-          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">✦ <strong>3 Tia</strong>: Bắn chùm ép góc</span>
-          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">🛡️ <strong>Giáp</strong>: Chặn 1 phát đạn</span>
-          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">🚀 <strong>Turbo</strong>: Tăng tốc +35%</span>
-          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">💣 <strong>Mìn</strong>: Đặt bẫy nổ góc khuất</span>
-        </div>
-        <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-[var(--muted-foreground)] leading-snug pt-1 border-t border-[var(--border)]">
-          <div><strong style="color:#dc2626">● GPT</strong>: Ẩn mình đầu trận, cuối trận kết liễu.</div>
-          <div><strong style="color:#7c3aed">● Gemini</strong>: Tính góc nảy <strong>1–3 băng</strong> sau tường.</div>
-          <div><strong style="color:#2563eb">● DeepSeek</strong>: Ép ngõ cụt & bẫy kẹp 2 viên.</div>
-          <div><strong style="color:#16a34a">● Claude</strong>: Kiểm soát trung tâm & thò thụt.</div>
-          <div><strong style="color:#d97706">● Doubao</strong>: Bọc sườn nhanh, gây áp lực.</div>
-          <div><strong style="color:#0d9488">● Qwen</strong>: Phục kích ngã tư & chặn góc.</div>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">⚡ Laser</span>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">✦ 3 Tia</span>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">🛡️ Giáp</span>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">🚀 Turbo</span>
+          <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">💣 Mìn</span>
         </div>
       </div>
 
-      <!-- Controls & Settings -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2 flex flex-col justify-between">
-        <div class="space-y-1.5">
-          <div class="font-semibold text-[var(--foreground)] flex items-center justify-between">
-            <span>Điều khiển & Phím tắt</span>
-            <button id="btn-reset-scores" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer font-normal">
-              Đặt lại bảng điểm
-            </button>
+      <div id="touch-controls" class="hidden pt-2 border-t border-[var(--border)]">
+        <div class="flex items-center justify-between gap-2 max-w-sm">
+          <div class="grid grid-cols-3 gap-1 w-32">
+            <div></div>
+            <button data-key="up" class="touch-btn h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold">▲</button>
+            <div></div>
+            <button data-key="left" class="touch-btn h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold">◀</button>
+            <button data-key="down" class="touch-btn h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold">▼</button>
+            <button data-key="right" class="touch-btn h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold">▶</button>
           </div>
-          <div id="controls-help" class="text-[var(--muted-foreground)] space-y-1 leading-relaxed"></div>
-        </div>
-
-        <div id="bot-count-row" class="hidden pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2">
-          <span class="text-[var(--muted-foreground)]">Số AI cùng đấu:</span>
-          <div class="flex items-center gap-2">
-            <input id="bot-count-slider" type="range" min="1" max="5" value="4" class="w-28 accent-[var(--primary)]" />
-            <span id="bot-count-val" class="font-mono font-semibold tabular-nums text-[var(--foreground)] w-4 text-right">4</span>
-          </div>
-        </div>
-
-        <div id="touch-controls" class="hidden pt-2 border-t border-[var(--border)]">
-          <div class="flex items-center justify-between gap-2">
-            <div class="grid grid-cols-3 gap-1 w-32">
-              <div></div>
-              <button data-key="up" class="touch-btn h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold">▲</button>
-              <div></div>
-              <button data-key="left" class="touch-btn h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold">◀</button>
-              <button data-key="down" class="touch-btn h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold">▼</button>
-              <button data-key="right" class="touch-btn h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold">▶</button>
-            </div>
-            <button data-key="fire" class="touch-btn flex-1 h-16 rounded-xl border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm">
-              🔥 BẮN
-            </button>
-          </div>
+          <button data-key="fire" class="touch-btn flex-1 h-16 rounded-xl border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm">
+            🔥 BẮN
+          </button>
         </div>
       </div>
     </div>
@@ -2515,15 +2495,17 @@
 
       function updateThemeUI() {
         const th = THEMES[themeKey] || THEMES.classic;
-        const isDarkTheme = (themeKey === 'cyberpunk' || themeKey === 'matrix');
-        document.documentElement.classList.toggle('dark-theme', isDarkTheme);
-        document.getElementById('btn-theme').textContent = `${th.icon} ${th.name}`;
+        const isDark = (themeKey === 'cyberpunk' || themeKey === 'matrix');
+        document.documentElement.classList.toggle('dark-theme', isDark);
+        const chipDark = document.getElementById('chip-dark');
+        if (chipDark) chipDark.dataset.on = String(isDark);
+
         const picker = document.getElementById('theme-picker');
         picker.innerHTML = THEME_ORDER.map(k => {
           const item = THEMES[k];
           const active = k === themeKey;
           return `
-            <button data-theme="${k}" class="theme-opt-btn btn-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-left cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--primary)]/10 font-semibold text-[var(--foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]'}">
+            <button data-theme="${k}" class="theme-opt-btn btn-pill flex items-center gap-1.5 px-2 py-1 rounded-md border text-left cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--primary)]/12 font-semibold text-[var(--foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]'}">
               <span class="theme-dot border border-black/20" style="background:${item.swatch}"></span>
               <span>${item.name}</span>
             </button>
@@ -2661,52 +2643,52 @@
         });
 
         const botRow = document.getElementById('bot-count-row');
+        const aiRosterRow = document.getElementById('ai-roster-picker');
         const touchEl = document.getElementById('touch-controls');
         const helpEl = document.getElementById('controls-help');
 
         if (mode === 'ai') {
-          botRow.classList.add('hidden'); touchEl.classList.add('hidden');
-          helpEl.innerHTML = `
-            <div>• Bấm <strong>⚙️ Tùy chỉnh</strong> để đổi 4 giao diện (Cyber Neon, Sa Mạc, Ma Trận...), đổi tên AI, kích thước map & vật phẩm.</div>
-            <div>• Phím tắt: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">T</kbd> đổi theme, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">B</kbd> xem suy nghĩ AI, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">R</kbd> map mới, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">P</kbd> tạm dừng.</div>
-          `;
+          botRow.classList.add('hidden');
+          aiRosterRow.classList.remove('hidden');
+          touchEl.classList.add('hidden');
+          helpEl.innerHTML = `Phím tắt: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">T</kbd> đổi theme · <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">B</kbd> suy nghĩ AI · <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">R</kbd> map mới · <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">P</kbd> dừng`;
         } else if (mode === '1p') {
-          botRow.classList.remove('hidden'); touchEl.classList.remove('hidden');
+          botRow.classList.remove('hidden');
+          aiRosterRow.classList.add('hidden');
+          touchEl.classList.remove('hidden');
           document.getElementById('bot-count-slider').max = 5;
-          helpEl.innerHTML = `
-            <div>• <strong>Bạn (P1)</strong>: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">WASD</kbd> hoặc <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">↑↓←→</kbd> lái xe, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Space</kbd> / <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Enter</kbd> bắn.</div>
-            <div>• Nhặt ⚡ Laser, 🛡️ Giáp, 💣 Mìn hoặc bắn vỡ tường nứt để mở đường đánh úp dàn AI Cực Hạn!</div>
-          `;
+          helpEl.innerHTML = `<strong>Bạn (P1)</strong>: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">WASD</kbd> / <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">↑↓←→</kbd> lái · <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Space</kbd> / <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Enter</kbd> bắn`;
         } else {
-          botRow.classList.remove('hidden'); touchEl.classList.add('hidden');
+          botRow.classList.remove('hidden');
+          aiRosterRow.classList.add('hidden');
+          touchEl.classList.add('hidden');
           if (botCount > 4) { botCount = 4; document.getElementById('bot-count-slider').value = 4; document.getElementById('bot-count-val').textContent = '4'; }
           document.getElementById('bot-count-slider').max = 4;
-          helpEl.innerHTML = `
-            <div>• <strong>P1 (Đỏ)</strong>: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">WASD</kbd> lái, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Space</kbd> / <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Q</kbd> bắn.</div>
-            <div>• <strong>P2 (Xanh)</strong>: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">↑↓←→</kbd> lái, <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Enter</kbd> / <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">M</kbd> bắn.</div>
-          `;
+          helpEl.innerHTML = `<strong>P1</strong>: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">WASD</kbd> + <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Space</kbd> · <strong>P2</strong>: <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">↑↓←→</kbd> + <kbd class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">Enter</kbd>`;
         }
       }
 
       function syncSettingsControls() {
-        document.getElementById('opt-extreme-iq').checked = extremeIQ;
-        document.getElementById('opt-powerups').checked = powerupsEnabled;
-        document.getElementById('opt-destructible').checked = destructibleEnabled;
-        document.getElementById('opt-slowmo').checked = slowMoEnabled;
-        document.getElementById('opt-zone').checked = zoneEnabled;
-        document.getElementById('opt-fps').checked = showFps;
+        document.getElementById('chip-iq').dataset.on = String(extremeIQ);
+        document.getElementById('chip-powerups').dataset.on = String(powerupsEnabled);
+        document.getElementById('chip-destructible').dataset.on = String(destructibleEnabled);
+        document.getElementById('chip-slowmo').dataset.on = String(slowMoEnabled);
+        document.getElementById('chip-zone').dataset.on = String(zoneEnabled);
+        document.getElementById('chip-brain').dataset.on = String(showBrain);
+        document.getElementById('chip-autonext').dataset.on = String(autoNextRound);
+        document.getElementById('chip-fps').dataset.on = String(showFps);
         document.getElementById('fps-label').classList.toggle('hidden', !showFps);
 
         document.querySelectorAll('.size-btn').forEach(btn => {
           const active = btn.dataset.size === mapSizeKey;
           btn.className = active
-            ? 'size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold'
-            : 'size-btn btn-pill flex-1 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium';
+            ? 'size-btn btn-pill px-2 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold'
+            : 'size-btn btn-pill px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:bg-[var(--accent)] cursor-pointer font-medium';
         });
 
         const b5 = document.getElementById('btn-5ai'), b6 = document.getElementById('btn-6ai');
-        b5.className = aiRosterCount === 5 ? 'btn-pill px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold' : 'btn-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium';
-        b6.className = aiRosterCount === 6 ? 'btn-pill px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold' : 'btn-pill px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer font-medium';
+        b5.className = aiRosterCount === 5 ? 'btn-pill px-2 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold' : 'btn-pill px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:bg-[var(--accent)] cursor-pointer font-medium';
+        b6.className = aiRosterCount === 6 ? 'btn-pill px-2 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold' : 'btn-pill px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:bg-[var(--accent)] cursor-pointer font-medium';
       }
 
       // ============================================================
@@ -2720,7 +2702,7 @@
 
       document.getElementById('btn-pause').addEventListener('click', () => {
         paused = !paused;
-        document.getElementById('btn-pause').textContent = paused ? '▶' : '⏸';
+        document.getElementById('btn-pause').textContent = paused ? '▶ Tiếp' : '⏸ Dừng';
       });
 
       const speeds = [1.0, 1.5, 2.0, 0.5];
@@ -2731,6 +2713,17 @@
         document.getElementById('btn-speed').textContent = `⚡ ${speedMult.toFixed(1)}×`;
       });
 
+      let panelExpanded = true;
+      document.getElementById('btn-toggle-panel').addEventListener('click', () => {
+        panelExpanded = !panelExpanded;
+        document.getElementById('control-body').classList.toggle('hidden', !panelExpanded);
+        document.getElementById('btn-toggle-panel').textContent = panelExpanded ? '▴ Thu gọn' : '▾ Tùy chọn';
+      });
+
+      document.getElementById('btn-toggle-names').addEventListener('click', () => {
+        document.getElementById('names-bar').classList.toggle('hidden');
+      });
+
       function cycleTheme() {
         const idx = (THEME_ORDER.indexOf(themeKey) + 1) % THEME_ORDER.length;
         themeKey = THEME_ORDER[idx];
@@ -2739,35 +2732,57 @@
         savePrefs();
         draw();
       }
-      document.getElementById('btn-theme').addEventListener('click', cycleTheme);
+
+      document.getElementById('chip-dark').addEventListener('click', () => {
+        const isDark = (themeKey === 'cyberpunk' || themeKey === 'matrix');
+        themeKey = isDark ? 'classic' : 'cyberpunk';
+        mazeCacheDirty = true;
+        updateThemeUI();
+        savePrefs();
+        draw();
+      });
 
       function toggleBrain() {
         showBrain = !showBrain;
-        const btn = document.getElementById('btn-brain');
-        btn.textContent = showBrain ? '🧠 AI: Bật' : '🧠 AI: Tắt';
-        btn.classList.toggle('border-[var(--primary)]', showBrain);
-        btn.classList.toggle('text-[var(--primary)]', showBrain);
+        syncSettingsControls();
       }
-      document.getElementById('btn-brain').addEventListener('click', toggleBrain);
+      document.getElementById('chip-brain').addEventListener('click', toggleBrain);
 
-      document.getElementById('btn-settings').addEventListener('click', () => {
-        document.getElementById('settings-panel').classList.toggle('hidden');
+      document.getElementById('chip-iq').addEventListener('click', () => {
+        extremeIQ = !extremeIQ;
+        syncSettingsControls(); savePrefs(); updateAllUI();
       });
-      document.getElementById('btn-close-settings').addEventListener('click', () => {
-        document.getElementById('settings-panel').classList.add('hidden');
+      document.getElementById('chip-zone').addEventListener('click', () => {
+        zoneEnabled = !zoneEnabled;
+        if (!zoneEnabled) zoneMargin = 0;
+        syncSettingsControls(); savePrefs();
+      });
+      document.getElementById('chip-powerups').addEventListener('click', () => {
+        powerupsEnabled = !powerupsEnabled;
+        if (!powerupsEnabled) powerups = [];
+        syncSettingsControls(); savePrefs();
+      });
+      document.getElementById('chip-destructible').addEventListener('click', () => {
+        destructibleEnabled = !destructibleEnabled;
+        syncSettingsControls(); savePrefs(); startRound();
+      });
+      document.getElementById('chip-slowmo').addEventListener('click', () => {
+        slowMoEnabled = !slowMoEnabled;
+        syncSettingsControls(); savePrefs();
+      });
+      document.getElementById('chip-autonext').addEventListener('click', () => {
+        autoNextRound = !autoNextRound;
+        syncSettingsControls();
+      });
+      document.getElementById('chip-fps').addEventListener('click', () => {
+        showFps = !showFps;
+        syncSettingsControls(); savePrefs();
       });
 
       document.getElementById('btn-sound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
       });
-
-      document.getElementById('opt-extreme-iq').addEventListener('change', (e) => { extremeIQ = e.target.checked; savePrefs(); updateAllUI(); });
-      document.getElementById('opt-powerups').addEventListener('change', (e) => { powerupsEnabled = e.target.checked; if (!powerupsEnabled) powerups = []; savePrefs(); });
-      document.getElementById('opt-destructible').addEventListener('change', (e) => { destructibleEnabled = e.target.checked; savePrefs(); startRound(); });
-      document.getElementById('opt-slowmo').addEventListener('change', (e) => { slowMoEnabled = e.target.checked; savePrefs(); });
-      document.getElementById('opt-zone').addEventListener('change', (e) => { zoneEnabled = e.target.checked; if (!zoneEnabled) zoneMargin = 0; savePrefs(); });
-      document.getElementById('opt-fps').addEventListener('change', (e) => { showFps = e.target.checked; document.getElementById('fps-label').classList.toggle('hidden', !showFps); savePrefs(); });
 
       document.querySelectorAll('.size-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2786,7 +2801,6 @@
         buildNameInputs(); savePrefs(); startRound();
       });
 
-      document.getElementById('chk-auto-next').addEventListener('change', (e) => { autoNextRound = e.target.checked; });
       document.getElementById('bot-count-slider').addEventListener('input', (e) => {
         botCount = parseInt(e.target.value, 10);
         document.getElementById('bot-count-val').textContent = String(botCount);
@@ -2802,7 +2816,7 @@
         if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
         if (e.code === 'KeyR') { startRound(); return; }
-        if (e.code === 'KeyP') { paused = !paused; document.getElementById('btn-pause').textContent = paused ? '▶' : '⏸'; return; }
+        if (e.code === 'KeyP') { paused = !paused; document.getElementById('btn-pause').textContent = paused ? '▶ Tiếp' : '⏸ Dừng'; return; }
         if (e.code === 'KeyB') { toggleBrain(); return; }
         if (e.code === 'KeyT') { cycleTheme(); return; }
         keys.add(e.code);
